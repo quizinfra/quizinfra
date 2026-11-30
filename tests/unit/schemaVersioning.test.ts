@@ -40,6 +40,7 @@ const aV2File = JSON.stringify({
   instructions: "",
   date: "",
   tags: {},
+  variants: {},
   questions: [],
 });
 
@@ -96,6 +97,7 @@ describe("importQuiz (type-strict, presence-lenient, end to end)", () => {
     expect(result.migrated).toBe(true);
     expect(result.data.schemaVersion).toBe(CURRENT_VERSION);
     expect(result.data.tags).toEqual({});
+    expect(result.data.variants).toEqual({});
   });
 
   test("a current-version file imports untouched", () => {
@@ -118,6 +120,7 @@ describe("importQuiz (type-strict, presence-lenient, end to end)", () => {
       instructions: "",
       date: "",
       tags: {},
+      variants: {},
       questions: [],
     });
   });
@@ -170,15 +173,17 @@ describe("importQuiz (type-strict, presence-lenient, end to end)", () => {
   });
 
   test("the stamp, not the contents, decides the claimed version", () => {
-    // An unstamped file is v1 no matter what it carries; v1 has no
-    // tags bag, and a field the claimed version does not know is
-    // ignored — so a forgetful v2 save loses its bag to the empty one
-    // filled by the migration.
+    // An unstamped file is v1 no matter what it carries; v1 has
+    // neither the tags bag nor the variants registry, and a field the
+    // claimed version does not know is ignored — so a forgetful v2
+    // save loses both bags to the empty ones filled by the migration.
     const forgetfulV2 = JSON.parse(aV2File);
     forgetfulV2.tags = { sneaky: "yes" };
+    forgetfulV2.variants = { "formato-pirata": [{ id: 0, answerOrder: [1, 0] }] };
     delete forgetfulV2.schemaVersion;
     const result = importQuiz(JSON.stringify(forgetfulV2));
     expect(result.fromVersion).toBe(1);
     expect(result.data.tags).toEqual({});
+    expect(result.data.variants).toEqual({});
   });
 });

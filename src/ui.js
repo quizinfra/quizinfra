@@ -11,7 +11,7 @@ export function notify(msg) {
 // Functions are exported for testing and also attached to window
 // so the inline onclick attributes in index.html keep working.
 
-import { buildQuizPayload, serializeQuiz } from "./quizData.js";
+import { buildQuizPayload, serializeQuiz, nextQuestionId } from "./quizData.js";
 import {
   importQuiz,
   getVersionOrThrow,
@@ -37,6 +37,15 @@ const ANSWER_ROWS_PER_QUESTION = 4;
 // data (spread defines own properties, never triggering the setter).
 let tags = {};
 
+// The v2 `variants` registry (named printed forms of one quiz: each
+// entry is an array of {id, answerOrder} records pointing into the
+// question log; array order IS presentation order). DATA-ONLY for now,
+// exactly like tags: carried through import -> state -> save/export
+// untouched until a variant editor exists. (With WRITTEN_VERSION behind
+// the reader these bags cannot persist anyway; the pass-through keeps
+// them alive in memory for the day the writer catches up.)
+let variants = {};
+
 
 
 export function getQuizData() {
@@ -46,7 +55,8 @@ export function getQuizData() {
     document.getElementById("instructions"),
     document.getElementById("quizDate"),
     questions,
-    tags
+    tags,
+    variants
   );
 }
 
@@ -55,9 +65,11 @@ export function setQuizData(data) {
   document.getElementById("teacherName").value = data.teacherName || "";
   document.getElementById("instructions").value = data.instructions || "";
   document.getElementById("quizDate").value = data.date || "";
-  // The import pipeline guarantees `tags` on current-version data; the
-  // fallback only serves direct callers/tests with partial objects.
+  // The import pipeline guarantees `tags` and `variants` on
+  // current-version data; the fallbacks only serve direct callers/tests
+  // with partial objects.
   tags = data.tags ? { ...data.tags } : {};
+  variants = data.variants ? { ...data.variants } : {};
   questions = data.questions || [];
 }
 
@@ -69,6 +81,10 @@ export function addQuestion() {
   const question = getVersionOrThrow(CURRENT_VERSION).blankQuestion();
   question.answers = Array.from({ length: ANSWER_ROWS_PER_QUESTION }, () => "");
   question.correctAnswers = Array.from({ length: ANSWER_ROWS_PER_QUESTION }, () => false);
+  // The log mints a stable id at append time: blankQuestion()
+  // deliberately leaves `id` absent (a "maybe" field), and the mint
+  // max-scans the log rather than trusting array position.
+  question.id = nextQuestionId(questions);
   questions.push(question);
   renderQuestions();
 }
@@ -348,6 +364,7 @@ export function shuffleAnswers() {
 export function clearQuiz() {
   questions = [];
   tags = {};
+  variants = {};
   document.getElementById("quizTitle").value = "";
   document.getElementById("teacherName").value = "";
   document.getElementById("instructions").value = "";

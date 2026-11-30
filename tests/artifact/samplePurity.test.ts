@@ -29,11 +29,15 @@ const STRUCTURAL_KEYS = new Set([
   "instructions",
   "date",
   "tags",
+  "variants",
   "questions",
   "text",
   "answers",
   "correctAnswers",
   "explanation",
+  "id",
+  "deleted",
+  "answerOrder",
 ]);
 
 function fixtureStrings(): string[] {

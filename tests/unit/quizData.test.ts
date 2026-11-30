@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { buildQuizPayload, serializeQuiz } from "../../src/quizData.js";
+import { buildQuizPayload, serializeQuiz, nextQuestionId } from "../../src/quizData.js";
 import { importQuiz, CURRENT_VERSION, WRITTEN_VERSION, getVersionOrThrow } from "../../src/schema/index.js";
 
 describe("Quiz payload serialization", () => {
@@ -90,5 +90,75 @@ describe("Quiz payload serialization", () => {
       []
     );
     expect(noTags.tags).toEqual({});
+  });
+
+  test("the variant registry round-trips through serialize + import", () => {
+    const mockInput = (val: string) => ({ value: val } as unknown as HTMLInputElement);
+    const mockTextarea = (val: string) => ({ value: val } as unknown as HTMLTextAreaElement);
+    const variants = {
+      "formato-a": [{ id: 1, answerOrder: [1, 0] }, { id: 0 }],
+      "formato-b": [{ id: 0, answerOrder: [0, 1] }],
+    };
+    const payload = buildQuizPayload(
+      mockInput("Variant round trip"),
+      mockInput("Teacher"),
+      mockTextarea("Instructions"),
+      mockInput("2026-07-01"),
+      [],
+      {},
+      variants
+    );
+    const { data } = importQuiz(serializeQuiz(payload));
+    if (WRITTEN_VERSION === CURRENT_VERSION) {
+      // Full fidelity: the registry comes back with each absent
+      // answerOrder filled to the canonical empty order.
+      expect(data.variants).toEqual({
+        "formato-a": [{ id: 1, answerOrder: [1, 0] }, { id: 0, answerOrder: [] }],
+        "formato-b": [{ id: 0, answerOrder: [0, 1] }],
+      });
+    } else {
+      // Writer pinned behind the reader (v1): variants are read into
+      // state but cannot be persisted yet, so the re-imported bag is
+      // empty.
+      expect(data.variants).toEqual({});
+    }
+    // Missing variant state defaults to the empty registry in memory
+    // (never undefined/null), so the app always holds a well-typed
+    // registry even when the written version cannot persist one yet.
+    const noVariants = buildQuizPayload(
+      mockInput("No variants"),
+      mockInput("Teacher"),
+      mockTextarea(""),
+      mockInput(""),
+      []
+    );
+    expect(noVariants.variants).toEqual({});
+  });
+});
+
+describe("nextQuestionId (stable-id minting for the append-only log)", () => {
+  test("an empty log starts at zero", () => {
+    expect(nextQuestionId([])).toBe(0);
+  });
+
+  test("a dense log continues after its last id", () => {
+    expect(nextQuestionId([{ id: 0 }, { id: 1 }, { id: 2 }])).toBe(3);
+  });
+
+  test("max-scans instead of trusting the last array item", () => {
+    // A hand-edited (or partially imported) log can arrive out of
+    // order or with gaps; reusing an existing id would merge two
+    // questions in every variant that references it.
+    expect(nextQuestionId([{ id: 5 }, { id: 2 }, { id: 9 }])).toBe(10);
+    expect(nextQuestionId([{ id: 7 }, { id: 1 }])).toBe(8);
+  });
+
+  test("ignores un-minted and mistyped ids", () => {
+    // Absent ids (a never-minted v2 file) and non-integers (a file
+    // that failed validation and reached us directly) must not
+    // participate in the max; only real integers count.
+    expect(nextQuestionId([{ text: "no id" }, { id: 3 }])).toBe(4);
+    expect(nextQuestionId([{ id: "1" }, { id: 1.5 }, { id: 0 }])).toBe(1);
+    expect(nextQuestionId([{ text: "nothing minted" }])).toBe(0);
   });
 });

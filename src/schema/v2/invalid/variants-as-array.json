@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 2,
+  "title": "Variants As Array Quiz",
+  "teacherName": "Brackett Systems",
+  "instructions": "The variants registry was written as an array instead of a map.",
+  "date": "2026-01-20",
+  "tags": {},
+  "variants": [],
+  "questions": []
+}

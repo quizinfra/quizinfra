@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 2,
+  "title": "Null Variants Quiz",
+  "teacherName": "Brackett Systems",
+  "instructions": "The variants registry is null; the registry must be an object.",
+  "date": "2026-01-21",
+  "tags": {},
+  "variants": null,
+  "questions": []
+}

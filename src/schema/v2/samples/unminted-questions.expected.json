@@ -1,0 +1,43 @@
+{
+  "title": "Never Minted Identities Quiz",
+  "teacherName": "Mtra. Rosalina Peña",
+  "instructions": "A v2 file whose questions never carried an id or a deleted flag; normalize must leave both absent rather than invent them.",
+  "date": "2026-10-12",
+  "questions": [
+    {
+      "text": "Which instrument measures atmospheric pressure?",
+      "answers": [
+        "Barometer",
+        "Hygrometer",
+        "Anemometer",
+        "Thermometer"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "The barometer reports pressure in hectopascals."
+    },
+    {
+      "text": "What is the study of earthquakes called?",
+      "answers": [
+        "Seismology",
+        "Geodesy",
+        "Volcanology",
+        "Mineralogy"
+      ],
+      "correctAnswers": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "explanation": "Seismologists read waves on seismograms."
+    }
+  ],
+  "tags": {},
+  "variants": {},
+  "schemaVersion": 2
+}

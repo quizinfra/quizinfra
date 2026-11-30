@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "title": "Fractional Option Order Quiz",
+  "teacherName": "Stringent Sandra",
+  "instructions": "An option position is 1.25; option positions must be integers.",
+  "date": "2026-01-26",
+  "tags": {},
+  "variants": {
+    "formato-roto": [
+      { "id": 0, "answerOrder": [0, 1.25] }
+    ]
+  },
+  "questions": []
+}

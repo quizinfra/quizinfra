@@ -93,8 +93,11 @@ for (const { dir, version, file } of corpus) {
         // Writer pinned behind the reader: fields only the newer
         // versions know are legitimately dropped on disk, so the
         // re-imported data carries their defaults (a v1 write cannot
-        // carry the v2 tags bag).
+        // carry the v2 tags and variants bags; it cannot carry
+        // question ids either, which the migration re-mints from
+        // position on the way back in).
         expect(again.data.tags).toEqual({});
+        expect(again.data.variants).toEqual({});
       }
       // Exporting the re-imported data is a fixed point.
       expect(serializeQuiz(again.data)).toBe(exported);

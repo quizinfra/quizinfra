@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "title": "Variant Record As String Quiz",
+  "teacherName": "Stringent Sandra",
+  "instructions": "One array item inside a registry entry is a string, not a record object.",
+  "date": "2026-01-24",
+  "tags": {},
+  "variants": {
+    "formato-textual": [
+      "0,1"
+    ]
+  },
+  "questions": []
+}

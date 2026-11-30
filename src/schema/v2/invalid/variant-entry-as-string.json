@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "title": "Variant Entry As String Quiz",
+  "teacherName": "Stringent Sandra",
+  "instructions": "One registry entry is a bare string instead of an array of records.",
+  "date": "2026-01-22",
+  "tags": {},
+  "variants": {
+    "formato-peregrino": "0,1,2"
+  },
+  "questions": []
+}

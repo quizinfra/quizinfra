@@ -62,6 +62,18 @@ export function hasOwn(object, key) {
 }
 
 /**
+ * The item types Issues#arrayOf understands. "integer" is the JSON
+ * integer *type* (what JSON Schema's "integer" and Number.isInteger
+ * agree on): array indexes are integers by type, while range and
+ * referential validity stay outside the data model.
+ */
+const ARRAY_ITEM_TYPES = {
+  string: { predicate: value => typeof value === "string", expected: "a string" },
+  boolean: { predicate: value => typeof value === "boolean", expected: "a boolean" },
+  integer: { predicate: value => Number.isInteger(value), expected: "an integer" },
+};
+
+/**
  * Collects issue strings and throws them as a single QuizDataError.
  * `path` values are JS-ish access paths ("questions[0].answers[2]") so
  * they read directly against the file's own structure. Every check is
@@ -106,18 +118,22 @@ export class Issues {
   }
 
   /**
-   * Check a present array whose every item is of primitive type
-   * `itemType` ("string" | "boolean"; both pluralise with a plain "s").
+   * Check a present array whose every item satisfies the named item
+   * type (see ARRAY_ITEM_TYPES; all pluralise with a plain "s").
    * No cardinality constraint: option counts are a data-model-free
    * policy; only item types are judged.
    */
   arrayOf(object, key, itemType, path) {
+    const item = ARRAY_ITEM_TYPES[itemType];
+    if (item === undefined) {
+      throw new Error(`unknown array item type "${itemType}" in a check`);
+    }
     if (!this.field(object, key, Array.isArray, `an array of ${itemType}s`, path)) {
       return;
     }
-    object[key].forEach((item, index) => {
-      if (typeof item !== itemType) {
-        this.add(`${path}[${index}]`, `a ${itemType}`, item);
+    object[key].forEach((value, index) => {
+      if (!item.predicate(value)) {
+        this.add(`${path}[${index}]`, item.expected, value);
       }
     });
   }

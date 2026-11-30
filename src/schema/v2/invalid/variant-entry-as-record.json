@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "title": "Variant Entry As Record Quiz",
+  "teacherName": "Stringent Sandra",
+  "instructions": "One registry entry is a bare record object instead of an array of records.",
+  "date": "2026-01-23",
+  "tags": {},
+  "variants": {
+    "formato-suelto": { "id": 0, "answerOrder": [1, 0] }
+  },
+  "questions": []
+}

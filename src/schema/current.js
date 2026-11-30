@@ -14,8 +14,9 @@
 //
 // While WRITTEN_VERSION lags behind CURRENT_VERSION, fields only the
 // newer versions know are read-and-migrated in memory but cannot
-// survive persistence: with the pin at 1, the v2 `tags` bag is dropped
-// on every save/export (it comes back as {} on re-import). Tests that
+// survive persistence: with the pin at 1, the v2 `tags` and `variants`
+// bags are dropped on every save/export (they come back as {}
+// on re-import). Tests that
 // assert wire-level shape branch on this knob.
 
 import { migrations } from "./migrations.js";

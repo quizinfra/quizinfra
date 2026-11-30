@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "title": "String Variant Id Quiz",
+  "teacherName": "Quoteworthy Ltd.",
+  "instructions": "A variant record references its question with the string \"1\" instead of an integer.",
+  "date": "2026-01-25",
+  "tags": {},
+  "variants": {
+    "formato-cita": [
+      { "id": "1", "answerOrder": [0, 1] }
+    ]
+  },
+  "questions": []
+}

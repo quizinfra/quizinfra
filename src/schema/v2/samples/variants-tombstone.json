@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 2,
+  "title": "Tombstoned Question Quiz",
+  "teacherName": "Prof. Teodora Villegas",
+  "instructions": "A deleted question stays in the log with its id; the variant still refers to it and the render pass skips it.",
+  "date": "2026-10-08",
+  "variants": {
+    "formato-unico": [
+      { "id": 2, "answerOrder": [1, 0] },
+      { "id": 1, "answerOrder": [0, 1] },
+      { "id": 0, "answerOrder": [1, 0] }
+    ]
+  },
+  "questions": [
+    {
+      "text": "Which layer of the atmosphere contains the ozone layer?",
+      "answers": ["Stratosphere", "Troposphere", "Mesosphere", "Thermosphere"],
+      "correctAnswers": [true, false, false, false],
+      "explanation": "Most atmospheric ozone sits in the stratosphere.",
+      "id": 0
+    },
+    {
+      "text": "This question was withdrawn from the quiz but not from the log.",
+      "answers": ["Keep me", "Delete me properly"],
+      "correctAnswers": [true, false],
+      "explanation": "Restoring the question is flipping the deleted flag back; its shuffle survives in the variant above.",
+      "id": 1,
+      "deleted": true
+    },
+    {
+      "text": "What do we call a hurricane that forms in the Pacific?",
+      "answers": ["Typhoon", "Cyclone", "Tornado", "Willy-willy"],
+      "correctAnswers": [true, false, false, false],
+      "explanation": "The same storm is a typhoon in the Pacific and a cyclone in the Indian Ocean.",
+      "id": 2
+    }
+  ]
+}

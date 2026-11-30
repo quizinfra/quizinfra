@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "title": "Dangling Variant References Quiz",
+  "teacherName": "Lic. Casimiro Borja",
+  "instructions": "A variant may reference an id the log never contained; importing stays type-strict and never semantic.",
+  "date": "2026-10-09",
+  "variants": {
+    "huerfana": [
+      { "id": 77, "answerOrder": [1, 0] },
+      { "id": 0, "answerOrder": [] }
+    ]
+  },
+  "questions": [
+    {
+      "text": "How many bones are in the adult human body?",
+      "answers": ["Two hundred six", "Two hundred six", "One hundred eight", "Three hundred"],
+      "correctAnswers": [true, false, false, false],
+      "explanation": "Two hundred and six; a baby has about three hundred.",
+      "id": 0
+    },
+    {
+      "text": "Which blood cells fight infection?",
+      "answers": ["Leukocytes", "Erythrocytes", "Platelets", "Plasma"],
+      "correctAnswers": [true, false, false, false],
+      "explanation": "Leukocytes, the white cells.",
+      "id": 1
+    }
+  ]
+}

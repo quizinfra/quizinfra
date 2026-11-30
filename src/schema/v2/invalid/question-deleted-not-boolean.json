@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "title": "Non-Boolean Tombstone Quiz",
+  "teacherName": "Stringent Sandra",
+  "instructions": "A question's deleted flag is the string \"true\"; tombstones must be booleans.",
+  "date": "2026-01-30",
+  "tags": {},
+  "variants": {},
+  "questions": [
+    {
+      "text": "Which gas do plants absorb from the air?",
+      "answers": ["Carbon dioxide", "Oxygen", "Nitrogen", "Helium"],
+      "correctAnswers": [true, false, false, false],
+      "explanation": "Photosynthesis fixes carbon dioxide.",
+      "id": 0,
+      "deleted": "true"
+    }
+  ]
+}

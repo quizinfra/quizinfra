@@ -1,0 +1,125 @@
+{
+  "title": "Uneven Variant Membership Quiz",
+  "teacherName": "Sra. Ernesta Salas",
+  "instructions": "Variants may omit live questions, repeat one id, or carry extra references; the schema judges types, never membership.",
+  "date": "2026-10-10",
+  "questions": [
+    {
+      "text": "Which planet has the shortest day?",
+      "answers": [
+        "Jupiter",
+        "Mercury",
+        "Venus",
+        "Neptune"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Jupiter rotates once in just under ten hours.",
+      "id": 0
+    },
+    {
+      "text": "What is the hardest natural substance?",
+      "answers": [
+        "Diamond",
+        "Quartz",
+        "Corundum",
+        "Topaz"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Diamond sits at ten on the Mohs scale.",
+      "id": 1
+    },
+    {
+      "text": "Which ocean is the deepest?",
+      "answers": [
+        "Pacific",
+        "Atlantic",
+        "Indian",
+        "Arctic"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "The Mariana Trench lies in the western Pacific.",
+      "id": 2
+    }
+  ],
+  "tags": {},
+  "variants": {
+    "solo-dos-preguntas": [
+      {
+        "id": 0,
+        "answerOrder": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": 1,
+        "answerOrder": [
+          0,
+          1
+        ]
+      }
+    ],
+    "pregunta-repetida": [
+      {
+        "id": 1,
+        "answerOrder": [
+          1,
+          0
+        ]
+      },
+      {
+        "id": 1,
+        "answerOrder": [
+          0,
+          1
+        ]
+      }
+    ],
+    "referencias-de-mas": [
+      {
+        "id": 0,
+        "answerOrder": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": 1,
+        "answerOrder": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": 2,
+        "answerOrder": [
+          0,
+          1
+        ]
+      },
+      {
+        "id": 9,
+        "answerOrder": [
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "schemaVersion": 2
+}

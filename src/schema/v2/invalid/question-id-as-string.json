@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "title": "String Question Id Quiz",
+  "teacherName": "Quoteworthy Ltd.",
+  "instructions": "A logged question carries its stable id as the string \"0\" instead of an integer.",
+  "date": "2026-01-28",
+  "tags": {},
+  "variants": {},
+  "questions": [
+    {
+      "text": "Which sense uses olfactory receptors?",
+      "answers": ["Smell", "Sight", "Hearing", "Touch"],
+      "correctAnswers": [true, false, false, false],
+      "explanation": "Olfaction is the sense of smell.",
+      "id": "0"
+    }
+  ]
+}

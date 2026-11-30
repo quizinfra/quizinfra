@@ -1,16 +1,18 @@
 {
-  "schemaVersion": 2,
   "title": "",
   "teacherName": "",
   "instructions": "",
   "date": "",
-  "tags": {},
   "questions": [
     {
       "text": "",
       "answers": [],
       "correctAnswers": [],
-      "explanation": ""
+      "explanation": "",
+      "id": 0
     }
-  ]
+  ],
+  "tags": {},
+  "variants": {},
+  "schemaVersion": 2
 }

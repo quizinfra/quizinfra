@@ -1,0 +1,123 @@
+{
+  "title": "Water Cycle Retrieval Practice",
+  "teacherName": "Sra. Gabriela Roldán",
+  "instructions": "Two printed forms; each presents the logged questions in its own order with its own option order.",
+  "date": "2026-10-06",
+  "questions": [
+    {
+      "text": "What is the name for liquid water falling from clouds?",
+      "answers": [
+        "Precipitation",
+        "Condensation",
+        "Transpiration",
+        "Infiltration"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Precipitation covers rain, drizzle, hail and snow reaching the ground.",
+      "id": 0
+    },
+    {
+      "text": "Which process turns lake water into water vapour?",
+      "answers": [
+        "Evaporation",
+        "Runoff",
+        "Percolation",
+        "Sublimation"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Evaporation lifts liquid water into the atmosphere as vapour.",
+      "id": 1
+    },
+    {
+      "text": "Clouds forming from vapour is an example of what?",
+      "answers": [
+        "Condensation",
+        "Precipitation",
+        "Collection",
+        "Groundflow"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Vapour condenses on dust motes to form cloud droplets.",
+      "id": 2
+    }
+  ],
+  "tags": {
+    "unit": "Water Cycle"
+  },
+  "variants": {
+    "formato-a": [
+      {
+        "id": 0,
+        "answerOrder": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": 1,
+        "answerOrder": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": 2,
+        "answerOrder": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    ],
+    "formato-b": [
+      {
+        "id": 2,
+        "answerOrder": [
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "id": 0,
+        "answerOrder": [
+          1,
+          0,
+          3,
+          2
+        ]
+      },
+      {
+        "id": 1,
+        "answerOrder": [
+          2,
+          3,
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "schemaVersion": 2
+}

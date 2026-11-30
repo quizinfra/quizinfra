@@ -7,7 +7,7 @@ import { describe, expect, test } from "vitest";
 import { migrations } from "../../src/schema/migrations.js";
 import { getVersionOrThrow, CURRENT_VERSION } from "../../src/schema/index.js";
 import { QuizDataError } from "../../src/schema/errors.js";
-import { migrateV1ToV2 } from "../../src/schema/v2/quiz.js";
+import { migrateV1ToV2, VERSION_2 } from "../../src/schema/v2/quiz.js";
 
 describe("migration chain", () => {
   test("is sorted, contiguous and ends at CURRENT_VERSION", () => {
@@ -88,11 +88,13 @@ describe("migrateV1ToV2 field sets (migration-drop guard)", () => {
       "tags",
       "teacherName",
       "title",
+      "variants",
     ]);
     expect(Object.keys(out.questions[0]).sort()).toEqual([
       "answers",
       "correctAnswers",
       "explanation",
+      "id",
       "text",
     ]);
     // And none of them may be undefined (a mis-wired whitelist entry).
@@ -102,6 +104,16 @@ describe("migrateV1ToV2 field sets (migration-drop guard)", () => {
     for (const value of Object.values(out.questions[0])) {
       expect(value, `question field is defined`).not.toBeUndefined();
     }
+  });
+
+  test("the v2 record table declares exactly the variant record fields", () => {
+    // The variantQuestion table is what the engine's variantBag kind
+    // interprets each `variants` entry's array items against (record
+    // fields are version-declared table data, not engine policy).
+    expect(Object.keys(VERSION_2.shape.variantQuestion).sort()).toEqual([
+      "answerOrder",
+      "id",
+    ]);
   });
 });
 
@@ -120,33 +132,40 @@ describe("per-version normalize stage", () => {
       blankQuestion: {
         text: "", answers: [], correctAnswers: [], explanation: "",
       },
+      extra: {},
     },
     {
       version: 2,
       normalize: (raw) => getVersionOrThrow(2).normalize(raw),
       blank: {
-        title: "", teacherName: "", instructions: "", date: "", tags: {}, questions: [],
+        title: "", teacherName: "", instructions: "", date: "", tags: {}, variants: {}, questions: [],
       },
       blankQuestion: {
         text: "", answers: [], correctAnswers: [], explanation: "",
       },
+      extra: {
+        tags: { region: "north" },
+        variants: { "parcial-de-repaso": [{ id: 1, answerOrder: [1, 0] }, { id: 0, answerOrder: [0, 1] }] },
+      },
     },
   ];
 
-  for (const { version, normalize, blank, blankQuestion } of fillCases) {
+  for (const { version, normalize, blank, blankQuestion, extra } of fillCases) {
     test(`v${version}: an empty object fills with documented defaults`, () => {
       expect(normalize({})).toEqual(blank);
     });
 
     test(`v${version}: present values are carried through verbatim`, () => {
       const sparse = { title: "Kept", questions: [{ text: "Q?", answers: ["a", "b"] }] };
-      if (version === 2) sparse.tags = { region: "north" };
+      Object.assign(sparse, JSON.parse(JSON.stringify(extra)));
       const out = normalize(JSON.parse(JSON.stringify(sparse)));
       expect(out.title).toBe("Kept");
       // Present arrays keep their (any) length verbatim; absent ones are
       // filled from the kind default.
       expect(out.questions[0]).toEqual({ ...blankQuestion, text: "Q?", answers: ["a", "b"] });
-      if (version === 2) expect(out.tags).toEqual({ region: "north" });
+      for (const [field, value] of Object.entries(extra)) {
+        expect(out[field], `present ${field} survives normalize`).toEqual(value);
+      }
     });
 
     test(`v${version}: never fabricates a schemaVersion stamp`, () => {
@@ -160,14 +179,23 @@ describe("per-version normalize stage", () => {
         title: "Pristine",
         questions: [{ text: "Q?", answers: ["a", "b", "c", "d"] }],
       };
-      if (version === 2) input.tags = { k: "v" };
+      Object.assign(input, JSON.parse(JSON.stringify(extra)));
       const before = JSON.parse(JSON.stringify(input));
       const out = normalize(input);
       // Wreck the output...
       out.title = "Mangled";
       out.questions[0].answers[0] = "Mangled";
       out.questions.push({ ...out.questions[0] });
-      if (version === 2) out.tags.k = "Mangled";
+      if (out.tags) out.tags.region = "Mangled";
+      if (out.variants) {
+        // The nested record arrays are the deep-copy case: a shallow
+        // copy of the bag would alias (and so wreck) the caller's
+        // variant arrays, and a shallow copy of a record would alias
+        // its answerOrder row.
+        out.variants["parcial-de-repaso"][0].answerOrder[0] = 999;
+        out.variants["parcial-de-repaso"][0].answerOrder.push(7);
+        out.variants["parcial-de-repaso"].push({ id: 42 });
+      }
       // ...and the input is untouched.
       expect(input).toEqual(before);
     });
@@ -179,6 +207,19 @@ describe("per-version normalize stage", () => {
         "not a question",
         42,
       ]);
+    });
+
+    test(`v${version}: maybe fields stay absent under normalize`, () => {
+      // The blanket presence-lenient fill has exactly one exception:
+      // the engine's "maybe" kinds (v2's question `id`/`deleted`) must
+      // never be fabricated — a default id would collide every
+      // un-minted question onto one identity, and a default deleted:
+      // false would claim more than the file ever said.
+      const out = normalize({
+        questions: [{ text: "Q?", answers: ["a"], correctAnswers: [true], explanation: "" }],
+      });
+      expect(out.questions[0]).not.toHaveProperty("id");
+      expect(out.questions[0]).not.toHaveProperty("deleted");
     });
   }
 });
@@ -199,10 +240,25 @@ describe("migrateV1ToV2", () => {
     ],
   });
 
-  test("stamps v2 and supplies the empty tag bag", () => {
+  test("stamps v2 and supplies the empty tag and variant bags", () => {
     const out = migrateV1ToV2(aV1Quiz());
     expect(out.schemaVersion).toBe(2);
     expect(out.tags).toEqual({});
+    expect(out.variants).toEqual({});
+  });
+
+  test("mints dense stable ids from log position", () => {
+    // v1 never reordered or deleted from its array, so position is a
+    // sound initial identity; `deleted` is deliberately absent (absent
+    // means live, and fabricating false would claim more than the
+    // legacy file said).
+    const input = aV1Quiz();
+    input.questions.push({ ...input.questions[0], text: "Second legacy question?" });
+    const out = migrateV1ToV2(input);
+    expect(out.questions.map(q => q.id)).toEqual([0, 1]);
+    for (const question of out.questions) {
+      expect(question).not.toHaveProperty("deleted");
+    }
   });
 
   test("preserves every field of every question verbatim", () => {
@@ -212,7 +268,9 @@ describe("migrateV1ToV2", () => {
     expect(out.teacherName).toBe(input.teacherName);
     expect(out.instructions).toBe(input.instructions);
     expect(out.date).toBe(input.date);
-    expect(out.questions).toEqual(input.questions);
+    // The hop adds the stable `id` (its only per-question job); every
+    // other field of the legacy question passes through untouched.
+    expect(out.questions.map(({ id, ...rest }) => rest)).toEqual(input.questions);
   });
 
   test("never mutates its input (pure hop)", () => {

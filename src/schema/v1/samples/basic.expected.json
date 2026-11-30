@@ -1,10 +1,8 @@
 {
-  "schemaVersion": 2,
   "title": "Frogs of the Pampas",
   "teacherName": "Dra. Yolanda Mendoza",
   "instructions": "Circle the single correct answer for each question.",
   "date": "2026-03-14",
-  "tags": {},
   "questions": [
     {
       "text": "Which frog is endemic to the Wetlands of San Fernando?",
@@ -14,8 +12,14 @@
         "The American Bullfrog",
         "The Green Tree Frog"
       ],
-      "correctAnswers": [true, false, false, false],
-      "explanation": "Pleurodema thaul is the only one native to the Wetlands of San Fernando."
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Pleurodema thaul is the only one native to the Wetlands of San Fernando.",
+      "id": 0
     },
     {
       "text": "What do tadpoles breathe with before they grow lungs?",
@@ -25,8 +29,17 @@
         "Their stomach",
         "Their feathered membranes"
       ],
-      "correctAnswers": [true, false, false, false],
-      "explanation": "Tadpoles use external gills and permeable skin until metamorphosis."
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Tadpoles use external gills and permeable skin until metamorphosis.",
+      "id": 1
     }
-  ]
+  ],
+  "tags": {},
+  "variants": {},
+  "schemaVersion": 2
 }

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "title": "Fractional Question Id Quiz",
+  "teacherName": "Stringent Sandra",
+  "instructions": "A logged question carries a fractional stable id of 1.5.",
+  "date": "2026-01-29",
+  "tags": {},
+  "variants": {},
+  "questions": [
+    {
+      "text": "Which mineral is the softest on the Mohs scale?",
+      "answers": ["Talc", "Gypsum", "Calcite", "Quartz"],
+      "correctAnswers": [true, false, false, false],
+      "explanation": "Talc defines hardness one.",
+      "id": 1.5
+    }
+  ]
+}

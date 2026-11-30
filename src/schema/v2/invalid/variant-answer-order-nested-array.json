@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "title": "Nested Option Order Quiz",
+  "teacherName": "Brackett Systems",
+  "instructions": "A record carries the old matrix shape: answerOrder is an array of arrays.",
+  "date": "2026-01-27",
+  "tags": {},
+  "variants": {
+    "formato-matriz": [
+      { "id": 0, "answerOrder": [[0, 1]] }
+    ]
+  },
+  "questions": []
+}

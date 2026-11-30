@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/zed/quizinfra/schema/v2.json",
   "title": "quizinfra quiz data — version 2",
-  "description": "v1 plus the `tags` bag (string -> string map of arbitrary user metadata) and the `schemaVersion` stamp pinned to 2. TYPE-STRICT, PRESENCE-LENIENT policy (same as v1): every field may be absent — the import pipeline's normalize stage fills `tags` with the empty bag and every other gap with its documented default — but any field that IS present must match its declared type exactly. Arrays carry no cardinality constraint (the four-option editor layout is a UI policy, not a data-model one) and unknown properties are ignored (dropped at normalization). Self-contained by design: it does NOT $ref v1, so freezing v1 cannot be undone by editing v1 later.",
+  "description": "v1 plus the `tags` bag (string -> string map of arbitrary user metadata), the `variants` registry (string -> array of variant question records, for named printed forms of one quiz: each record points at a question in the log by stable `id` and carries the option order this variant presents it with; the array's order IS the presentation order), the `schemaVersion` stamp pinned to 2, and two question fields: `id` (the stable identity a variant record refers to) and `deleted` (a soft-delete tombstone; absent means live). TYPE-STRICT, PRESENCE-LENIENT policy (same as v1): every field may be absent — the import pipeline's normalize stage fills `tags` and `variants` with the empty bag, fills each present variant record's absent `answerOrder` with the empty (canonical) order, and fills every other gap with its documented default — but any field that IS present must match its declared type exactly. EXCEPTION, deliberate: `id` and `deleted` are never fabricated by normalize (the engine's `maybe` kinds), because a default `id: 0` would collide every un-minted question onto one identity and a default `deleted: false` would claim more than the file ever said; absence there is meaningful data. `questions` is an append-only log (source of truth): never reordered, deletion is a tombstone, and ordering is a variant-only concern. Arrays and bags carry NO cardinality or referential constraint (a variant may omit live questions, reference an absent id, or reference one id twice — all import fine; resolving a reference, and any parity check between the log and its variants, is a runtime decision, not a schema one — arrays carry no cardinality constraint, the four-option editor layout is a UI policy, not a data-model one) and unknown properties are ignored (dropped at normalization). Self-contained by design: it does NOT $ref v1, so freezing v1 cannot be undone by editing v1 later.",
   "type": "object",
   "properties": {
     "schemaVersion": { "const": 2 },
@@ -13,6 +13,13 @@
     "tags": {
       "type": "object",
       "additionalProperties": { "type": "string" }
+    },
+    "variants": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/variantQuestion" }
+      }
     },
     "questions": {
       "type": "array",
@@ -32,7 +39,19 @@
           "type": "array",
           "items": { "type": "boolean" }
         },
-        "explanation": { "type": "string" }
+        "explanation": { "type": "string" },
+        "id": { "type": "integer" },
+        "deleted": { "type": "boolean" }
+      }
+    },
+    "variantQuestion": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "answerOrder": {
+          "type": "array",
+          "items": { "type": "integer" }
+        }
       }
     }
   }

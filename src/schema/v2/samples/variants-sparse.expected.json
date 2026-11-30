@@ -1,0 +1,65 @@
+{
+  "title": "Sparse Variant Records Probe",
+  "teacherName": "Don Aurelio Castañeda",
+  "instructions": "Records may omit answerOrder (the canonical option order means no reordering) and a whole variant may be an empty array.",
+  "date": "2026-10-07",
+  "questions": [
+    {
+      "text": "Which gland regulates your body's internal clock?",
+      "answers": [
+        "Pineal",
+        "Thyroid",
+        "Adrenal",
+        "Spleen"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "The pineal gland secretes melatonin on a daily cycle.",
+      "id": 0
+    },
+    {
+      "text": "Insulin is produced by which organ?",
+      "answers": [
+        "Pancreas",
+        "Liver",
+        "Kidney",
+        "Stomach"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "Beta cells in the islets of Langerhans make insulin.",
+      "id": 1
+    }
+  ],
+  "tags": {},
+  "variants": {
+    "sin-ordenes": [
+      {
+        "id": 0,
+        "answerOrder": []
+      },
+      {
+        "id": 1,
+        "answerOrder": []
+      }
+    ],
+    "sin-identificador": [
+      {
+        "answerOrder": [
+          1,
+          0
+        ]
+      }
+    ],
+    "vacía": []
+  },
+  "schemaVersion": 2
+}

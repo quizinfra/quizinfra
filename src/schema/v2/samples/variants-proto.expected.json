@@ -1,0 +1,47 @@
+{
+  "title": "Prototype Variant Name Quiz",
+  "teacherName": "Ing. Wanda Olivares",
+  "instructions": "A variant literally named __proto__ must stay inert own data through the whole pipeline.",
+  "date": "2026-10-11",
+  "questions": [
+    {
+      "text": "Which vitamin does sunlight help the skin make?",
+      "answers": [
+        "Vitamin D",
+        "Vitamin C",
+        "Vitamin A",
+        "Vitamin K"
+      ],
+      "correctAnswers": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "explanation": "UVB converts a cholesterol derivative in the skin.",
+      "id": 0
+    }
+  ],
+  "tags": {},
+  "variants": {
+    "__proto__": [
+      {
+        "id": 0,
+        "answerOrder": [
+          1,
+          0
+        ]
+      }
+    ],
+    "normal": [
+      {
+        "id": 0,
+        "answerOrder": [
+          0,
+          1
+        ]
+      }
+    ]
+  },
+  "schemaVersion": 2
+}

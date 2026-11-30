@@ -149,6 +149,20 @@
 	function hasOwn(object, key) {
 		return Object.prototype.hasOwnProperty.call(object, key);
 	}
+	var ARRAY_ITEM_TYPES = {
+		string: {
+			predicate: (value) => typeof value === "string",
+			expected: "a string"
+		},
+		boolean: {
+			predicate: (value) => typeof value === "boolean",
+			expected: "a boolean"
+		},
+		integer: {
+			predicate: (value) => Number.isInteger(value),
+			expected: "an integer"
+		}
+	};
 	var Issues = class {
 		constructor(root = "quiz") {
 			this.root = root;
@@ -169,9 +183,11 @@
 			return true;
 		}
 		arrayOf(object, key, itemType, path) {
+			const item = ARRAY_ITEM_TYPES[itemType];
+			if (item === void 0) throw new Error(`unknown array item type "${itemType}" in a check`);
 			if (!this.field(object, key, Array.isArray, `an array of ${itemType}s`, path)) return;
-			object[key].forEach((item, index) => {
-				if (typeof item !== itemType) this.add(`${path}[${index}]`, `a ${itemType}`, item);
+			object[key].forEach((value, index) => {
+				if (!item.predicate(value)) this.add(`${path}[${index}]`, item.expected, value);
 			});
 		}
 	};
@@ -185,14 +201,14 @@
 			const issues = new Issues();
 			if (!isPlainObject(raw)) issues.add(issues.root, "a quiz object", raw);
 			else {
-				for (const [key, kind] of Object.entries(this.shape.quiz)) kindOf(kind).check(issues, raw, key, `${issues.root}.${key}`, this.shape.question);
+				for (const [key, kind] of Object.entries(this.shape.quiz)) kindOf(kind).check(issues, raw, key, `${issues.root}.${key}`, this.shape);
 				if (hasOwn(raw, "schemaVersion") && raw.schemaVersion !== this.version) issues.add(`${issues.root}.schemaVersion`, String(this.version), raw.schemaVersion);
 			}
 			issues.throwIfAny();
 			return raw;
 		}
 		normalize(raw) {
-			const filled = fillFields(raw, this.shape.quiz, {}, this.shape.question);
+			const filled = fillFields(raw, this.shape.quiz, {}, this.shape);
 			if (hasOwn(raw, "schemaVersion")) filled.schemaVersion = raw.schemaVersion;
 			return filled;
 		}
@@ -224,16 +240,36 @@
 			defaultValue: () => ({})
 		},
 		questions: {
-			check: (issues, object, key, path, questionShape) => collectQuestionsItems(issues, object, key, path, questionShape),
+			check: (issues, object, key, path, shape) => collectQuestionsItems(issues, object, key, path, shape),
 			defaultValue: () => []
+		},
+		integerArray: {
+			check: (issues, object, key, path) => issues.arrayOf(object, key, "integer", path),
+			defaultValue: () => []
+		},
+		maybeInteger: { check: (issues, object, key, path) => issues.field(object, key, Number.isInteger, "an integer", path) },
+		maybeBoolean: { check: (issues, object, key, path) => issues.field(object, key, (value) => typeof value === "boolean", "a boolean", path) },
+		variantBag: {
+			check: (issues, object, key, path, shape) => collectVariantBagItems(issues, object, key, path, shape),
+			defaultValue: () => ({}),
+			fill: (value, shape) => {
+				if (!isPlainObject(value)) return copyValue(value);
+				const recordShape = variantQuestionTable(shape);
+				return Object.fromEntries(Object.keys(value).map((name) => [name, Array.isArray(value[name]) ? value[name].map((record) => isPlainObject(record) ? fillFields(record, recordShape, {}, shape) : copyValue(record)) : copyValue(value[name])]));
+			}
 		}
 	};
+	function variantQuestionTable(shape) {
+		const table = shape === void 0 ? void 0 : shape.variantQuestion;
+		if (table === void 0) throw new Error("a variantBag field requires a \"variantQuestion\" table in the version shape");
+		return table;
+	}
 	function kindOf(kind) {
 		const definition = KINDS[kind];
 		if (definition === void 0) throw new Error(`unknown field kind "${kind}" in a shape table`);
 		return definition;
 	}
-	function collectQuestionsItems(issues, quiz, key, path, questionShape) {
+	function collectQuestionsItems(issues, quiz, key, path, shape) {
 		if (!issues.field(quiz, key, Array.isArray, "an array of questions", path)) return;
 		quiz[key].forEach((question, index) => {
 			const qPath = `${path}[${index}]`;
@@ -241,7 +277,28 @@
 				issues.add(qPath, "a question object", question);
 				return;
 			}
-			for (const [name, kind] of Object.entries(questionShape)) kindOf(kind).check(issues, question, name, `${qPath}.${name}`, void 0);
+			for (const [name, kind] of Object.entries(shape.question)) kindOf(kind).check(issues, question, name, `${qPath}.${name}`, shape);
+		});
+	}
+	function collectVariantBagItems(issues, object, key, path, shape) {
+		if (!issues.field(object, key, isPlainObject, "an object (variant name -> array of variant question records)", path)) return;
+		const bag = object[key];
+		const recordShape = variantQuestionTable(shape);
+		Object.keys(bag).forEach((name) => {
+			const entryPath = `${path}[${JSON.stringify(name)}]`;
+			const entry = bag[name];
+			if (!Array.isArray(entry)) {
+				issues.add(entryPath, "an array of variant question records", entry);
+				return;
+			}
+			entry.forEach((record, index) => {
+				const recordPath = `${entryPath}[${index}]`;
+				if (!isPlainObject(record)) {
+					issues.add(recordPath, "a variant question record", record);
+					return;
+				}
+				for (const [field, kind] of Object.entries(recordShape)) kindOf(kind).check(issues, record, field, `${recordPath}.${field}`, shape);
+			});
 		});
 	}
 	function copyValue(value) {
@@ -249,14 +306,16 @@
 		if (isPlainObject(value)) return { ...value };
 		return value;
 	}
-	function fillFields(source, shape, target, itemShape) {
+	function fillFields(source, shape, target, tables) {
 		for (const [key, kind] of Object.entries(shape)) {
+			const definition = kindOf(kind);
 			if (!hasOwn(source, key)) {
-				target[key] = kindOf(kind).defaultValue();
+				if (definition.defaultValue !== void 0) target[key] = definition.defaultValue();
 				continue;
 			}
 			const value = source[key];
-			if (kind === "questions") target[key] = Array.isArray(value) ? value.map((item) => isPlainObject(item) ? fillFields(item, itemShape, {}, void 0) : item) : copyValue(value);
+			if (kind === "questions") target[key] = Array.isArray(value) ? value.map((item) => isPlainObject(item) ? fillFields(item, tables.question, {}, tables) : item) : copyValue(value);
+			else if (definition.fill !== void 0) target[key] = definition.fill(value, tables);
 			else target[key] = copyValue(value);
 		}
 		return target;
@@ -281,9 +340,18 @@
 	var VERSION_2 = new SchemaVersion(2, {
 		quiz: {
 			...VERSION_1.shape.quiz,
-			tags: "stringBag"
+			tags: "stringBag",
+			variants: "variantBag"
 		},
-		question: VERSION_1.shape.question
+		question: {
+			...VERSION_1.shape.question,
+			id: "maybeInteger",
+			deleted: "maybeBoolean"
+		},
+		variantQuestion: {
+			id: "maybeInteger",
+			answerOrder: "integerArray"
+		}
 	});
 	function migrateV1ToV2(quiz) {
 		return {
@@ -293,11 +361,13 @@
 			instructions: quiz.instructions,
 			date: quiz.date,
 			tags: {},
-			questions: quiz.questions.map((question) => ({
+			variants: {},
+			questions: quiz.questions.map((question, index) => ({
 				text: question.text,
 				answers: [...question.answers],
 				correctAnswers: [...question.correctAnswers],
-				explanation: question.explanation
+				explanation: question.explanation,
+				id: index
 			}))
 		};
 	}
@@ -355,15 +425,21 @@
 		};
 	}
 	// src/quizData.js
-	function buildQuizPayload(titleEl, teacherEl, instrEl, dateEl, questions, tags) {
+	function buildQuizPayload(titleEl, teacherEl, instrEl, dateEl, questions, tags, variants) {
 		return {
 			title: titleEl.value,
 			teacherName: teacherEl.value,
 			instructions: instrEl.value,
 			date: dateEl.value,
 			tags: tags || {},
+			variants: variants || {},
 			questions
 		};
+	}
+	function nextQuestionId(questions) {
+		let max = -1;
+		for (const question of questions) if (Number.isInteger(question.id) && question.id > max) max = question.id;
+		return max + 1;
 	}
 	function serializeQuiz(data) {
 		const filled = getVersionOrThrow(1).normalize(data);
@@ -613,8 +689,9 @@
 	var questions = [];
 	var ANSWER_ROWS_PER_QUESTION = 4;
 	var tags = {};
+	var variants = {};
 	function getQuizData() {
-		return buildQuizPayload(document.getElementById("quizTitle"), document.getElementById("teacherName"), document.getElementById("instructions"), document.getElementById("quizDate"), questions, tags);
+		return buildQuizPayload(document.getElementById("quizTitle"), document.getElementById("teacherName"), document.getElementById("instructions"), document.getElementById("quizDate"), questions, tags, variants);
 	}
 	function setQuizData(data) {
 		document.getElementById("quizTitle").value = data.title || "";
@@ -622,12 +699,14 @@
 		document.getElementById("instructions").value = data.instructions || "";
 		document.getElementById("quizDate").value = data.date || "";
 		tags = data.tags ? { ...data.tags } : {};
+		variants = data.variants ? { ...data.variants } : {};
 		questions = data.questions || [];
 	}
 	function addQuestion() {
 		const question = getVersionOrThrow(CURRENT_VERSION).blankQuestion();
 		question.answers = Array.from({ length: ANSWER_ROWS_PER_QUESTION }, () => "");
 		question.correctAnswers = Array.from({ length: ANSWER_ROWS_PER_QUESTION }, () => false);
+		question.id = nextQuestionId(questions);
 		questions.push(question);
 		renderQuestions();
 	}
@@ -842,6 +921,7 @@
 	function clearQuiz() {
 		questions = [];
 		tags = {};
+		variants = {};
 		document.getElementById("quizTitle").value = "";
 		document.getElementById("teacherName").value = "";
 		document.getElementById("instructions").value = "";

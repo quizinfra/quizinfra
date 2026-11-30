@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { addQuestion } from '../../src/ui.js';
+import { addQuestion, clearQuiz, getQuizData } from '../../src/ui.js';
 import { clickButton } from '../setup';
 
 function setupDOM() {
@@ -25,5 +25,16 @@ describe('Add Question button', () => {
     // The four-option rows are a UI policy (the data model leaves
     // option cardinality free); guard that the editor still lays out 4.
     expect(questionDiv!.querySelectorAll('.answer-row').length).toBe(4);
+  });
+
+  test('mints a stable id for each appended question', () => {
+    // The log's append contract: every new question gets a fresh
+    // stable id, so a clear quiz starts at 0 and the next append
+    // follows the max, never the array position.
+    setupDOM();
+    clearQuiz();
+    addQuestion();
+    addQuestion();
+    expect(getQuizData().questions.map(q => q.id)).toEqual([0, 1]);
   });
 });
