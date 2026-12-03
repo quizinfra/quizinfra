@@ -13,7 +13,8 @@
     "instructions": "Consignes",
     "instructions_placeholder": "Saisissez les consignes",
     "date": "Date",
-    "date_placeholder": "Saisissez la date"
+    "date_placeholder": "Saisissez la date",
+    "tags": "Étiquettes"
   },
   "actions": {
     "add_question": "Ajouter une question",
@@ -24,8 +25,8 @@
     "import_quiz_data": "Importer les données du quiz",
     "generate_word_document": "Générer un document Word",
     "print_answer_sheet": "Imprimer la grille de réponses",
-    "shuffle_questions": "Mélanger les questions",
-    "shuffle_answers": "Mélanger les réponses",
+    "create_variant": "Créer une variante",
+    "add_tag": "Ajouter une étiquette",
     "clear_quiz": "Effacer le quiz",
     "close": "Fermer"
   },
@@ -36,7 +37,47 @@
     "heading": "Question {{n}}",
     "text_label": "Texte de la question",
     "explanation_label": "Explication (facultatif)",
-    "remove": "Supprimer la question"
+    "remove": "Supprimer la question",
+    "remove_tooltip": "Déplace la question vers la corbeille, où vous pouvez la restaurer",
+    "remove_everywhere_tooltip": "Déplace la question vers la corbeille : toutes les variantes la perdent, et vous pouvez la restaurer là",
+    "id_tooltip": "Identifiant stable : les variantes pointent sur lui, pas sur la position ci-dessus"
+  },
+  "variants": {
+    "hint": "Les variantes sont des formulaires imprimés supplémentaires du même quiz : chacune choisit son propre ordre de questions et de choix. Les questions se trouvent dans la liste ci-dessus et sont partagées par toutes.",
+    "propagate_hint": "Les nouvelles questions rejoignent toutes les variantes, à une position aléatoire dans celles qui mélangent leur ordre.",
+    "name_label": "Nom de la variante",
+    "kind": "variante",
+    "shuffle_questions": "Mélanger les questions",
+    "shuffle_answers": "Mélanger les choix",
+    "col_variant": "Variante",
+    "col_actions": "Actions",
+    "log_name": "Principal",
+    "not_applicable": "—",
+    "reshuffled": "Variante {{variant}} remélangée.",
+    "reshuffle_tooltip": "Remélanger cette variante : nouvel ordre des questions et des choix",
+    "reshuffle_confirm": "Remélanger la variante {{variant}} ? Toute grille de réponses imprimée pour elle devient obsolète.",
+    "delete_tooltip": "Supprimer cette variante",
+    "settings_hint": "Fixé à la création de la variante : le bouton de remélange tire un nouvel ordre",
+    "shared_field_hint": "Partagée avec toutes les variantes : le même choix dans toutes, quelle que soit la lettre sous laquelle il apparaît ici"
+  },
+  "keyed_table": {
+    "duplicate": "Une {{kind}} nommée {{name}} existe déjà."
+  },
+  "tags": {
+    "key": "Clé",
+    "value": "Valeur",
+    "actions": "Actions",
+    "kind": "étiquette",
+    "delete_tooltip": "Supprimer cette étiquette",
+    "key_placeholder": "clé de l'étiquette",
+    "value_placeholder": "valeur de l'étiquette"
+  },
+  "trash": {
+    "label": "Corbeille",
+    "toggle": "Corbeille ({{count}})",
+    "heading": "Questions supprimées ({{count}})",
+    "empty": "La corbeille est vide.",
+    "restore": "Restaurer"
   },
   "document": {
     "title": "Document du quiz"
@@ -54,6 +95,7 @@
     "loaded": "Progression chargée!",
     "no_saved": "Aucune progression enregistrée trouvée.",
     "cleared": "Quiz effacé!",
+    "question_added": "Question {{n}} ajoutée et mélangée dans {{count}} variante(s).",
     "no_file_selected": "Aucun fichier sélectionné.",
     "imported": "Fichier importé",
     "import_failed": "Échec de l'importation des données du quiz.",

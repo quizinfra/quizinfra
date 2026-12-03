@@ -13,7 +13,8 @@
     "instructions": "Instrucciones",
     "instructions_placeholder": "Introduce las instrucciones",
     "date": "Fecha",
-    "date_placeholder": "Introduce la fecha"
+    "date_placeholder": "Introduce la fecha",
+    "tags": "Etiquetas"
   },
   "actions": {
     "add_question": "Añadir nueva pregunta",
@@ -24,8 +25,8 @@
     "import_quiz_data": "Importar datos del examen",
     "generate_word_document": "Generar documento de Word",
     "print_answer_sheet": "Imprimir hoja de respuestas",
-    "shuffle_questions": "Mezclar preguntas",
-    "shuffle_answers": "Mezclar respuestas",
+    "create_variant": "Crear variante",
+    "add_tag": "Añadir etiqueta",
     "clear_quiz": "Vaciar examen",
     "close": "Cerrar"
   },
@@ -36,7 +37,47 @@
     "heading": "Pregunta {{n}}",
     "text_label": "Texto de la pregunta",
     "explanation_label": "Explicación (opcional)",
-    "remove": "Quitar pregunta"
+    "remove": "Quitar pregunta",
+    "remove_tooltip": "Mueve la pregunta a la papelera, donde puedes restaurarla",
+    "remove_everywhere_tooltip": "Mueve la pregunta a la papelera: la pierden todas las variantes, y puedes restaurarla allí",
+    "id_tooltip": "Id estable: las variantes apuntan a esto, no a la posición de arriba"
+  },
+  "variants": {
+    "hint": "Las variantes son formularios impresos adicionales del mismo examen: cada una elige su propio orden de preguntas y de opciones. Las preguntas viven en la lista de arriba y las comparten todas.",
+    "propagate_hint": "Las preguntas nuevas entran en todas las variantes, en una posición aleatoria en las que mezclan su orden.",
+    "name_label": "Nombre de la variante",
+    "kind": "variante",
+    "shuffle_questions": "Mezclar preguntas",
+    "shuffle_answers": "Mezclar opciones",
+    "col_variant": "Variante",
+    "col_actions": "Acciones",
+    "log_name": "Principal",
+    "not_applicable": "—",
+    "reshuffled": "Variante {{variant}} mezclada de nuevo.",
+    "reshuffle_tooltip": "Volver a mezclar esta variante: nuevo orden de preguntas y de opciones",
+    "reshuffle_confirm": "¿Volver a mezclar la variante {{variant}}? Cualquier hoja de respuestas que hayas impreso para ella queda desactualizada.",
+    "delete_tooltip": "Eliminar esta variante",
+    "settings_hint": "Se fija al crear la variante; el botón de volver a mezclar saca un orden nuevo",
+    "shared_field_hint": "Compartida con todas las variantes: es la misma opción allí, sea cual sea la letra bajo la que aparece aquí"
+  },
+  "keyed_table": {
+    "duplicate": "Ya existe una {{kind}} llamada {{name}}."
+  },
+  "tags": {
+    "key": "Clave",
+    "value": "Valor",
+    "actions": "Acciones",
+    "kind": "etiqueta",
+    "delete_tooltip": "Eliminar esta etiqueta",
+    "key_placeholder": "clave de la etiqueta",
+    "value_placeholder": "valor de la etiqueta"
+  },
+  "trash": {
+    "label": "Papelera",
+    "toggle": "Papelera ({{count}})",
+    "heading": "Preguntas eliminadas ({{count}})",
+    "empty": "La papelera está vacía.",
+    "restore": "Restaurar"
   },
   "document": {
     "title": "Documento de examen"
@@ -54,6 +95,7 @@
     "loaded": "¡Progreso cargado!",
     "no_saved": "No se encontró ningún progreso guardado.",
     "cleared": "¡Examen vaciado!",
+    "question_added": "Pregunta {{n}} añadida y mezclada en {{count}} variante(s).",
     "no_file_selected": "Ningún archivo seleccionado.",
     "imported": "Archivo importado",
     "import_failed": "No se pudieron importar los datos del examen.",

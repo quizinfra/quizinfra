@@ -1,10 +1,12 @@
-// The `tags` bag is DATA-ONLY for now (the tag editor UI is a separate
-// workstream): the app must neither render nor destroy tags. These
-// tests pin that contract: the shipped form exposes no tag UI, yet
-// imported bags survive into state untouched — and onto the wire as
-// far as WRITTEN_VERSION allows (while the writer is pinned behind the
-// reader, v1 writes legitimately carry no tags field; state itself
-// always holds a well-typed bag).
+// The `tags` bag is DATA first: whatever the tag editor does around it,
+// an imported bag must survive every path a quiz travels (import, export,
+// save/load) untouched. The editor itself has its own tests (see
+// tagsEditor.test.ts); what this file guards is the half the editor must
+// never be able to undo — the bag is carried through verbatim (down to a
+// parsed "__proto__" key staying ordinary data), and every write stays
+// schema-valid. As far as WRITTEN_VERSION allows (while the writer is
+// pinned behind the reader, v1 writes legitimately carry no tags field;
+// state itself always holds a well-typed bag).
 
 import { describe, expect, test } from "vitest";
 import { getQuizData, setQuizData, clearQuiz } from "../../src/ui.js";
@@ -24,16 +26,15 @@ function setupDOM() {
   setQuizData({ title: "", teacherName: "", instructions: "", date: "", questions: [], tags: {} });
 }
 
-describe("tags are carry-through data (no UI yet)", () => {
-  test("the app exposes no tag editor surface", () => {
+describe("tags are carry-through data the editor may not corrupt", () => {
+  test("the tag editor exposes its handlers", () => {
     setupDOM();
-    // No markup, no window handlers: a future tag UI will add its own
-    // tests; this one guards against accidentally shipping half of one.
-    expect(document.querySelector("#tagsContainer")).toBeNull();
-    expect((window as any).addTag).toBeUndefined();
-    expect((window as any).removeTag).toBeUndefined();
-    expect((window as any).updateTagKey).toBeUndefined();
-    expect((window as any).renderTags).toBeUndefined();
+    // The editor exists now: Add Tag and the row's Delete Tag glyph are
+    // reachable (from the static onclick and the delegated click
+    // listener respectively). Deleting either name breaks the shipped
+    // page, so this pin says so.
+    expect(typeof (window as any).addTag).toBe("function");
+    expect(typeof (window as any).deleteTag).toBe("function");
   });
 
   test("a tagless app still writes schema-valid files (empty bag in state)", () => {

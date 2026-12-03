@@ -1,14 +1,23 @@
-// The `variants` registry is DATA-ONLY for now (the variant editor UI
-// is a separate workstream): the app must neither render nor destroy
-// variants. These tests pin that contract, mirroring the tags ones: the
-// shipped form exposes no variant UI, yet imported registries survive
-// into state untouched — and onto the wire as far as WRITTEN_VERSION
-// allows (while the writer is pinned behind the reader, v1 writes
-// legitimately carry no variants field; state itself always holds a
-// well-typed registry).
+// The `variants` registry is DATA first: it must survive every path a
+// quiz travels (import, export, save/load) untouched, whatever the UI
+// does around it. The variant editor itself has its own tests (see
+// variantsEditor.test.ts); what this file guards is the half of Design E
+// that editor must never be able to undo — the registry is only ever
+// written by create/delete/catch-up, never as a side effect of rendering
+// or serialising, and the removed global shuffle buttons stay removed.
+// As far as WRITTEN_VERSION allows (while the writer is pinned behind
+// the reader, v1 writes legitimately carry no variants field; state
+// itself always holds a well-typed registry).
 
 import { describe, expect, test } from "vitest";
-import { getQuizData, setQuizData, clearQuiz } from "../../src/ui.js";
+import {
+  activateLog,
+  activateVariant,
+  clearQuiz,
+  getQuizData,
+  renderQuestions,
+  setQuizData,
+} from "../../src/ui.js";
 import { serializeQuiz } from "../../src/quizData.js";
 import { importQuiz, CURRENT_VERSION, WRITTEN_VERSION } from "../../src/schema/index.js";
 
@@ -25,16 +34,41 @@ function setupDOM() {
   setQuizData({ title: "", teacherName: "", instructions: "", date: "", questions: [], variants: {} });
 }
 
-describe("variants are carry-through data (no UI yet)", () => {
-  test("the app exposes no variant editor surface", () => {
+describe("variants are carry-through data the editor may not corrupt", () => {
+  test("the editor exposes variant handlers and no in-place shuffles", () => {
     setupDOM();
-    // No markup, no window handlers: a future variant editor will add
-    // its own tests; this one guards against accidentally shipping half
-    // of one.
-    expect(document.querySelector("#variantsContainer")).toBeNull();
-    expect((window as any).addVariant).toBeUndefined();
-    expect((window as any).removeVariant).toBeUndefined();
-    expect((window as any).renderVariants).toBeUndefined();
+    // The editor exists now: create, show, delete and re-roll are all
+    // reachable. Catch-up is not one of them any more — every form holds
+    // every live question, so there is nothing to catch up on. The global
+    // "Shuffle Questions"/"Shuffle Answers" handlers are not reachable
+    // either, and must not come back — they permuted the shared log,
+    // which would leak one variant's shuffle into all of them. Bring
+    // those names back and this test fails.
+    for (const name of ["createVariant", "activateVariant", "deleteVariant", "reshuffleVariant"]) {
+      expect(typeof (window as any)[name]).toBe("function");
+    }
+    for (const name of ["shuffleQuestions", "shuffleAnswers", "refreshVariant", "removeQuestionFromVariant"]) {
+      expect((window as any)[name]).toBeUndefined();
+    }
+  });
+
+  test("rendering a variant never rewrites the registry", () => {
+    setupDOM();
+    setQuizData({
+      title: "", teacherName: "", instructions: "", date: "",
+      questions: [{ text: "Q", answers: ["a", "b"], correctAnswers: [true, false], explanation: "", id: 0 }],
+      variants: { a: [{ id: 0, answerOrder: [1, 0] }] },
+    });
+    const before = JSON.stringify(getQuizData().variants);
+
+    // Looking at a variant is not an edit: no normalisation, no filled
+    // defaults, no reordering sneaks in through the render path.
+    activateVariant("a");
+    renderQuestions();
+    activateLog();
+    renderQuestions();
+
+    expect(JSON.stringify(getQuizData().variants)).toBe(before);
   });
 
   test("a variantless app still writes schema-valid files (empty registry in state)", () => {

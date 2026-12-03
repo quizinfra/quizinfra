@@ -24,4 +24,4 @@ import { migrations } from "./migrations.js";
 export const CURRENT_VERSION =
   migrations.length === 0 ? 1 : migrations[migrations.length - 1].to;
 
-export const WRITTEN_VERSION = 1;
+export const WRITTEN_VERSION = 2;

@@ -19,14 +19,86 @@
         .button-group button {background:#007bff; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-size:14px;}
         .button-group button:hover {background:#0056b3;}
         .button-group + .button-group {border-top:1px solid #eee; margin-top:14px; padding-top:14px;}
+        /* Divider above the Add New Question row, separating it from the Tags
+           section that sits above the (initially empty) questions container. */
+        #questionsContainer + .button-group {border-top:1px solid #eee; margin-top:14px; padding-top:14px;}
+        /* Once a question exists the container is no longer empty, so it
+           grows its own divider above the first card (the + .button-group
+           divider below it stays put). No divider between question cards. */
+        #questionsContainer:not(:empty) {border-top:1px solid #eee; margin-top:14px; padding-top:14px;}
         button.btn-danger {background:#dc3545; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-size:14px;}
         button.btn-danger:hover {background:#b02a37;}
-        .question {border:1px solid #ddd; padding:10px; border-radius:4px; margin-bottom:10px; background:#fafafa;}
-        .question h4 {margin-top:0;}
+        /* A tombstone gets the same card chrome but not the .question
+           class, so that selector always means a question this quiz
+           presents, which is what the code counting cards asks for. */
+        .question, .trash-card {border:1px solid #ddd; padding:10px; border-radius:4px; margin-bottom:10px; background:#fafafa;}
+        .question h4, .trash-card h4 {margin-top:0;}
         .question input[type="text"], .question textarea {width:100%; box-sizing:border-box; }
         .answer-row {display:flex; align-items:center; gap:8px; margin-bottom:5px; }
         .answer-row label {width:1.5rem; }
         .answer-row input[type="text"] {flex:1; }
+
+        /* Variants section: the create-form row and the registry table. */
+        .variant-row {display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:10px;}
+        .variant-row label {display:flex; align-items:center; gap:4px;}
+        .variant-row input[type="text"] {padding:8px; border:1px solid #ccc; border-radius:4px; font-size:14px;}
+        #variantName {width:8em;}
+        .variant-table {border-collapse:collapse; font-size:14px; align-self:flex-start;}
+        .variant-table th, .variant-table td {border:1px solid #ddd; padding:6px 10px; text-align:center;}
+        .variant-table th {background:#fafafa;}
+        .variant-table .variant-active {background:#e7f1ff;}
+        .variant-table .variant-name-link {background:none; border:none; color:#007bff; padding:0; cursor:pointer; font-size:14px; text-decoration:underline;}
+        .variant-table .variant-icon-btn {background:none; border:none; cursor:pointer; font-size:15px; padding:0 4px;}
+        /* Both keyed tables share this glyph chrome, so the hover highlight is
+           standardized across tags and variants (present in both). */
+        .variant-table .variant-icon-btn:hover:not([disabled]) {background:#f0f0f0;border-radius:4px;}
+        .variant-table .variant-reshuffle-btn {color:#007bff;}
+        .variant-table .variant-delete-btn {color:#dc3545;}
+        .variant-table td.variant-na {color:#bbb;}
+        .trash-card {opacity:0.6;}
+        .trash-card h4 {text-decoration:line-through;}
+        .variant-table td.variant-actions {white-space:nowrap;}
+        .variant-icon-btn[disabled] {color:#bbb; cursor:default;}
+        /* The trash panel is opened from the log-level row, so the toggle
+           has to look like a toggle: aria-pressed is set by
+           renderTrashToggle() and carries the open state. */
+        #trashToggleBtn[aria-pressed="true"] {background:#0056b3; box-shadow:inset 0 2px 4px rgba(0,0,0,0.25);}
+        /* Removing a question is the destructive action in every view,
+           so it keeps the one solid red button everywhere. */
+        /* The stable id is identity, not position: it is what variants
+           point at, so the editor shows it next to the presentation number. */
+        .question-id-badge {float:right; margin-top:2px; padding:1px 6px; border-radius:8px; background:#eee; color:#666; font-size:11px; font-weight:400; cursor:default;}
+        .trash-section {margin-top:16px; padding-top:12px; border-top:1px dashed #ddd;}
+        .trash-heading {margin:0 0 8px; color:#888; font-size:14px;}
+        .trash-empty {color:#888; font-size:13px;}
+        .trash-option {margin:2px 0 2px 20px; font-size:13px; color:#555;}
+        .variants-hint {flex-basis:100%; margin:0 0 6px; color:#666; font-size:13px; line-height:1.4;}
+        #variantsSection {flex-direction:column; align-items:stretch;}
+
+        /* Tags section: the quiz-level metadata bag. It reuses the registry
+           create-row (.variant-row) and table (.variant-table) chrome so the
+           two read as one design language. The create row's Key box turns
+           red while it duplicates a committed key, and Add Tag disables; the
+           read-only cells below are plain text, so they need no input styling. */
+        #tagsCreateRow input[type="text"] {width:14em;}
+        /* The Key/Value labels in the tags create row are the field labels of
+           that row (like the variant create row's), not section headings, so
+           they stay regular weight while the .form-group's own "Tags" label
+           above them stays bold. */
+        #tagsCreateRow label {font-weight:400;}
+        .kt-key-duplicate {border-color:#dc3545 !important; background:#fdecea !important;}
+        /* The shared keyedTable widget places its duplicate warning right
+           below the create row (above the read-only table) in both tables. */
+        .kt-error {margin:6px 0 0; color:#dc3545; font-size:13px; font-weight:600;}
+        /* Space between the tags create row and its read-only table, matching
+           the variants section (.variant-row {margin-top:10px}). */
+        #tagsTable:not([hidden]) {margin-top:10px;}
+        /* The create buttons live in a .variant-row; match the .button-group
+           buttons' look while staying disabled-aware for the duplicate guard. */
+        #tagsCreateRow #addTagBtn {background:#007bff; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-size:14px;}
+        #tagsCreateRow #addTagBtn:hover {background:#0056b3;}
+        #tagsCreateRow #addTagBtn[disabled] {background:#bbb; cursor:default;}
+        #variantsSection #createVariantBtn[disabled] {opacity:0.5; cursor:default;}
 
         .modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);}
         .modal-content {background:#fff; padding:20px; margin:auto; width:80%; height:80%; overflow-y:auto; border-radius:8px;}
@@ -71,15 +143,46 @@
                                 <label for="quizDate" data-i18n="form.date">Date</label>
                                 <input id="quizDate" placeholder="Enter date" data-i18n-placeholder="form.date_placeholder" type="text">
                             </div>
+                            <!-- Quiz-level tags (a string -> string bag). The
+                                 create row (Key + Value + Add Tag) sits on
+                                 top; ui.js renders the read-only table below
+                                 it, and hides both while the bag is empty.
+                                 The table's chrome and delete glyph match the
+                                 variants registry (they share one widget). -->
+                            <div class="form-group" id="tagsGroup">
+                                <label data-i18n="form.tags">Tags</label>
+                                <div class="variant-row" id="tagsCreateRow">
+                                    <label for="tagKey" data-i18n="tags.key">Key</label>
+                                    <input id="tagKey" type="text" placeholder="tag key" data-i18n-placeholder="tags.key_placeholder">
+                                    <label for="tagValue" data-i18n="tags.value">Value</label>
+                                    <input id="tagValue" type="text" placeholder="tag value" data-i18n-placeholder="tags.value_placeholder">
+                                    <button id="addTagBtn" data-i18n="actions.add_tag" onclick="addTag()">Add Tag</button>
+                                </div>
+                                <p id="tagsError" class="kt-error" role="alert" hidden></p>
+                                <table id="tagsTable" class="variant-table tags-table" hidden></table>
+                            </div>
                             <div id="questionsContainer"></div>
                             <div class="button-group">
                                 <button data-i18n="actions.add_question" onclick="addQuestion()">Add New Question</button>
+                                <button id="trashToggleBtn" data-i18n="trash.label" onclick="toggleTrash()">Trash</button>
                                 <button data-i18n="actions.preview_quiz" onclick="previewQuiz()">Preview Quiz</button>
                                 <button class="btn-danger" data-i18n="actions.clear_quiz" onclick="clearQuiz()">Clear Quiz</button>
+                                <!-- Where a new question goes when a form shuffles its order; renderPropagateHint() hides it when none does. -->
+                                <p id="propagateHint" class="variants-hint" data-i18n="variants.propagate_hint" hidden>New questions join every variant, at a random position in the ones that shuffle their order.</p>
+                            </div>
+                            <div id="variantsSection" class="button-group">
+                                <p class="variants-hint" data-i18n="variants.hint">Variants are extra printed forms of the same quiz: each one picks its own question order and option order. The questions themselves live in the list above and are shared by all of them.</p>
+                                <div class="variant-row">
+                                    <label for="variantName" data-i18n="variants.name_label">Variant name</label>
+                                    <input id="variantName" type="text">
+                                    <label><input id="variantShuffleQuestions" type="checkbox" checked> <span data-i18n="variants.shuffle_questions">Shuffle questions</span></label>
+                                    <label><input id="variantShuffleAnswers" type="checkbox"> <span data-i18n="variants.shuffle_answers">Shuffle answers</span></label>
+                                    <button id="createVariantBtn" data-i18n="actions.create_variant" onclick="createVariant()">Create Variant</button>
+                                </div>
+                                <p id="variantError" class="kt-error" role="alert" hidden></p>
+                                <table id="variantsTable" class="variant-table"></table>
                             </div>
                             <div class="button-group">
-                                <button data-i18n="actions.shuffle_questions" onclick="shuffleQuestions()">Shuffle Questions</button>
-                                <button data-i18n="actions.shuffle_answers" onclick="shuffleAnswers()">Shuffle Answers</button>
                                 <button data-i18n="actions.generate_word_document" onclick="generateWordDocument()">Generate Word Document</button>
                                 <button data-i18n="actions.print_answer_sheet" onclick="printAnswerSheet()">Print Answer Sheet</button>
                             </div>

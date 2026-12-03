@@ -43,6 +43,9 @@ function switchTo(lang: string) {
  * The strings renderQuestions() must show for a question at position `n`
  * under `locale`, read from the locale files themselves (same style as
  * langSwitcher.test.ts: never hardcode translations in tests).
+ * `heading` is read from .question-heading-text, the card's own heading
+ * text: the card also shows a stable-id badge, which is deliberately
+ * not translated and must not ride along in this assertion.
  */
 function questionStrings(locale: string, n: number) {
   const previous = getLocale();
@@ -74,7 +77,7 @@ describe('Language switch with rendered questions', () => {
     // Sanity: before the switch the question form shows English strings.
     const en = questionStrings('en', 1);
     const before = document.querySelector('.question')!;
-    expect(before.querySelector('h4')!.textContent).toBe(en.heading);
+    expect(before.querySelector('.question-heading-text')!.textContent).toBe(en.heading);
 
     switchTo('es');
     expect(getLocale()).toBe('es');
@@ -82,7 +85,7 @@ describe('Language switch with rendered questions', () => {
     const es = questionStrings('es', 1);
     const question = document.querySelector('.question')!;
     const labels = question.querySelectorAll('label');
-    expect(question.querySelector('h4')!.textContent).toBe(es.heading);
+    expect(question.querySelector('.question-heading-text')!.textContent).toBe(es.heading);
     // labels: [question text, A, B, C, D, explanation]
     expect(labels[0].textContent).toBe(es.textLabel);
     expect(labels[labels.length - 1].textContent).toBe(es.explanationLabel);
@@ -98,7 +101,7 @@ describe('Language switch with rendered questions', () => {
     expect(questions.length).toBe(2);
     questions.forEach((questionDiv, i) => {
       const fr = questionStrings('fr', i + 1);
-      expect(questionDiv.querySelector('h4')!.textContent).toBe(fr.heading);
+      expect(questionDiv.querySelector('.question-heading-text')!.textContent).toBe(fr.heading);
       const labels = questionDiv.querySelectorAll('label');
       expect(labels[0].textContent).toBe(fr.textLabel);
     });

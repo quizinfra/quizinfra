@@ -18,14 +18,51 @@
         .button-group button {background:#007bff; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-size:14px;}
         .button-group button:hover {background:#0056b3;}
         .button-group + .button-group {border-top:1px solid #eee; margin-top:14px; padding-top:14px;}
+        #questionsContainer + .button-group {border-top:1px solid #eee; margin-top:14px; padding-top:14px;}
+        #questionsContainer:not(:empty) {border-top:1px solid #eee; margin-top:14px; padding-top:14px;}
         button.btn-danger {background:#dc3545; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-size:14px;}
         button.btn-danger:hover {background:#b02a37;}
-        .question {border:1px solid #ddd; padding:10px; border-radius:4px; margin-bottom:10px; background:#fafafa;}
-        .question h4 {margin-top:0;}
+        .question, .trash-card {border:1px solid #ddd; padding:10px; border-radius:4px; margin-bottom:10px; background:#fafafa;}
+        .question h4, .trash-card h4 {margin-top:0;}
         .question input[type="text"], .question textarea {width:100%; box-sizing:border-box; }
         .answer-row {display:flex; align-items:center; gap:8px; margin-bottom:5px; }
         .answer-row label {width:1.5rem; }
         .answer-row input[type="text"] {flex:1; }
+        .variant-row {display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:10px;}
+        .variant-row label {display:flex; align-items:center; gap:4px;}
+        .variant-row input[type="text"] {padding:8px; border:1px solid #ccc; border-radius:4px; font-size:14px;}
+        #variantName {width:8em;}
+        .variant-table {border-collapse:collapse; font-size:14px; align-self:flex-start;}
+        .variant-table th, .variant-table td {border:1px solid #ddd; padding:6px 10px; text-align:center;}
+        .variant-table th {background:#fafafa;}
+        .variant-table .variant-active {background:#e7f1ff;}
+        .variant-table .variant-name-link {background:none; border:none; color:#007bff; padding:0; cursor:pointer; font-size:14px; text-decoration:underline;}
+        .variant-table .variant-icon-btn {background:none; border:none; cursor:pointer; font-size:15px; padding:0 4px;}
+        .variant-table .variant-icon-btn:hover:not([disabled]) {background:#f0f0f0;border-radius:4px;}
+        .variant-table .variant-reshuffle-btn {color:#007bff;}
+        .variant-table .variant-delete-btn {color:#dc3545;}
+        .variant-table td.variant-na {color:#bbb;}
+        .trash-card {opacity:0.6;}
+        .trash-card h4 {text-decoration:line-through;}
+        .variant-table td.variant-actions {white-space:nowrap;}
+        .variant-icon-btn[disabled] {color:#bbb; cursor:default;}
+        #trashToggleBtn[aria-pressed="true"] {background:#0056b3; box-shadow:inset 0 2px 4px rgba(0,0,0,0.25);}
+        .question-id-badge {float:right; margin-top:2px; padding:1px 6px; border-radius:8px; background:#eee; color:#666; font-size:11px; font-weight:400; cursor:default;}
+        .trash-section {margin-top:16px; padding-top:12px; border-top:1px dashed #ddd;}
+        .trash-heading {margin:0 0 8px; color:#888; font-size:14px;}
+        .trash-empty {color:#888; font-size:13px;}
+        .trash-option {margin:2px 0 2px 20px; font-size:13px; color:#555;}
+        .variants-hint {flex-basis:100%; margin:0 0 6px; color:#666; font-size:13px; line-height:1.4;}
+        #variantsSection {flex-direction:column; align-items:stretch;}
+        #tagsCreateRow input[type="text"] {width:14em;}
+        #tagsCreateRow label {font-weight:400;}
+        .kt-key-duplicate {border-color:#dc3545 !important; background:#fdecea !important;}
+        .kt-error {margin:6px 0 0; color:#dc3545; font-size:13px; font-weight:600;}
+        #tagsTable:not([hidden]) {margin-top:10px;}
+        #tagsCreateRow #addTagBtn {background:#007bff; color:#fff; border:none; padding:8px 12px; border-radius:4px; cursor:pointer; font-size:14px;}
+        #tagsCreateRow #addTagBtn:hover {background:#0056b3;}
+        #tagsCreateRow #addTagBtn[disabled] {background:#bbb; cursor:default;}
+        #variantsSection #createVariantBtn[disabled] {opacity:0.5; cursor:default;}
         .modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);}
         .modal-content {background:#fff; padding:20px; margin:auto; width:80%; height:80%; overflow-y:auto; border-radius:8px;}
         .modal-content button {margin-top:10px;}
@@ -69,31 +106,55 @@
                                 <label for="quizDate" data-i18n="8">Date</label>
                                 <input id="quizDate" placeholder="Enter date" data-i18n-placeholder="9" type="text">
                             </div>
+                            <div class="form-group" id="tagsGroup">
+                                <label data-i18n="10">Tags</label>
+                                <div class="variant-row" id="tagsCreateRow">
+                                    <label for="tagKey" data-i18n="48">Key</label>
+                                    <input id="tagKey" type="text" placeholder="tag key" data-i18n-placeholder="53">
+                                    <label for="tagValue" data-i18n="49">Value</label>
+                                    <input id="tagValue" type="text" placeholder="tag value" data-i18n-placeholder="54">
+                                    <button id="addTagBtn" data-i18n="20" onclick="addTag()">Add Tag</button>
+                                </div>
+                                <p id="tagsError" class="kt-error" role="alert" hidden></p>
+                                <table id="tagsTable" class="variant-table tags-table" hidden></table>
+                            </div>
                             <div id="questionsContainer"></div>
                             <div class="button-group">
-                                <button data-i18n="10" onclick="addQuestion()">Add New Question</button>
-                                <button data-i18n="13" onclick="previewQuiz()">Preview Quiz</button>
-                                <button class="btn-danger" data-i18n="20" onclick="clearQuiz()">Clear Quiz</button>
+                                <button data-i18n="11" onclick="addQuestion()">Add New Question</button>
+                                <button id="trashToggleBtn" data-i18n="55" onclick="toggleTrash()">Trash</button>
+                                <button data-i18n="14" onclick="previewQuiz()">Preview Quiz</button>
+                                <button class="btn-danger" data-i18n="21" onclick="clearQuiz()">Clear Quiz</button>
+                                <p id="propagateHint" class="variants-hint" data-i18n="32" hidden>New questions join every variant, at a random position in the ones that shuffle their order.</p>
+                            </div>
+                            <div id="variantsSection" class="button-group">
+                                <p class="variants-hint" data-i18n="31">Variants are extra printed forms of the same quiz: each one picks its own question order and option order. The questions themselves live in the list above and are shared by all of them.</p>
+                                <div class="variant-row">
+                                    <label for="variantName" data-i18n="33">Variant name</label>
+                                    <input id="variantName" type="text">
+                                    <label><input id="variantShuffleQuestions" type="checkbox" checked> <span data-i18n="35">Shuffle questions</span></label>
+                                    <label><input id="variantShuffleAnswers" type="checkbox"> <span data-i18n="36">Shuffle answers</span></label>
+                                    <button id="createVariantBtn" data-i18n="19" onclick="createVariant()">Create Variant</button>
+                                </div>
+                                <p id="variantError" class="kt-error" role="alert" hidden></p>
+                                <table id="variantsTable" class="variant-table"></table>
                             </div>
                             <div class="button-group">
-                                <button data-i18n="18" onclick="shuffleQuestions()">Shuffle Questions</button>
-                                <button data-i18n="19" onclick="shuffleAnswers()">Shuffle Answers</button>
-                                <button data-i18n="16" onclick="generateWordDocument()">Generate Word Document</button>
-                                <button data-i18n="17" onclick="printAnswerSheet()">Print Answer Sheet</button>
+                                <button data-i18n="17" onclick="generateWordDocument()">Generate Word Document</button>
+                                <button data-i18n="18" onclick="printAnswerSheet()">Print Answer Sheet</button>
                             </div>
                             <div class="button-group">
-                                <button data-i18n="11" onclick="saveProgress()">Save Progress</button>
-                                <button data-i18n="12" onclick="loadProgress()">Load Progress</button>
-                                <button data-i18n="14" onclick="exportQuizData()">Export Quiz Data</button>
-                                <button id="importBtn" data-i18n="15">Import Quiz Data</button>
+                                <button data-i18n="12" onclick="saveProgress()">Save Progress</button>
+                                <button data-i18n="13" onclick="loadProgress()">Load Progress</button>
+                                <button data-i18n="15" onclick="exportQuizData()">Export Quiz Data</button>
+                                <button id="importBtn" data-i18n="16">Import Quiz Data</button>
                             </div>
                         </div>
                         <input id="importFileInput" onchange="handleFileImport(event)" style="display:none;" type="file">
                         <div id="previewModal" class="modal">
                             <div class="modal-content">
-                                <h2 data-i18n="22">Quiz Preview</h2>
+                                <h2 data-i18n="23">Quiz Preview</h2>
                                 <div id="previewContent"></div>
-                                <button data-i18n="21" onclick="closePreview()">Close</button>
+                                <button data-i18n="22" onclick="closePreview()">Close</button>
                             </div>
                         </div>
                     </div>
@@ -103,7 +164,7 @@
         <footer class="app-footer">
             <div class="app-footer-links">
                 <a href="https://github.com/quizinfra/quizinfra">GitHub</a>
-                <a href="https://github.com/quizinfra/quizinfra/issues/new" data-i18n="40">Feedback</a>
+                <a href="https://github.com/quizinfra/quizinfra/issues/new" data-i18n="74">Feedback</a>
             </div>
             <div class="lang-switcher" id="langSwitcher"></div>
         </footer>
@@ -442,10 +503,10 @@
 		return max + 1;
 	}
 	function serializeQuiz(data) {
-		const filled = getVersionOrThrow(1).normalize(data);
+		const filled = getVersionOrThrow(2).normalize(data);
 		delete filled.schemaVersion;
 		return JSON.stringify({
-			schemaVersion: 1,
+			schemaVersion: 2,
 			...filled
 		});
 	}
@@ -474,6 +535,7 @@
 			"Enter instructions",
 			"Date",
 			"Enter date",
+			"Tags",
 			"Add New Question",
 			"Save Progress",
 			"Load Progress",
@@ -482,8 +544,8 @@
 			"Import Quiz Data",
 			"Generate Word Document",
 			"Print Answer Sheet",
-			"Shuffle Questions",
-			"Shuffle Answers",
+			"Create Variant",
+			"Add Tag",
 			"Clear Quiz",
 			"Close",
 			"Quiz Preview",
@@ -491,6 +553,38 @@
 			"Question Text",
 			"Explanation (optional)",
 			"Remove Question",
+			"Moves the question to the Trash, where you can restore it",
+			"Moves the question to the Trash: every variant loses it, and you can restore it there",
+			"Stable id: the variants point at this, not at the position above",
+			"Variants are extra printed forms of the same quiz: each one picks its own question order and option order. The questions themselves live in the list above and are shared by all of them.",
+			"New questions join every variant, at a random position in the ones that shuffle their order.",
+			"Variant name",
+			"variant",
+			"Shuffle questions",
+			"Shuffle answers",
+			"Variant",
+			"Actions",
+			"Main",
+			"—",
+			"Variant {{variant}} re-shuffled.",
+			"Re-shuffle this variant: new question and option order",
+			"Re-shuffle variant {{variant}}? Any answer sheet you printed for it is now out of date.",
+			"Delete this variant",
+			"Set when the variant is created; the re-shuffle button rolls a new order",
+			"Shared with every variant: this is the same option there, whatever letter it sits under here",
+			"A {{kind}} named {{name}} already exists.",
+			"Key",
+			"Value",
+			"Actions",
+			"tag",
+			"Delete this tag",
+			"tag key",
+			"tag value",
+			"Trash",
+			"Trash ({{count}})",
+			"Deleted questions ({{count}})",
+			"Nothing in the trash.",
+			"Restore",
 			"Quiz Document",
 			"Answer Sheet",
 			"{{title}} - Answer Sheet",
@@ -500,6 +594,7 @@
 			"Progress loaded!",
 			"No saved progress found.",
 			"Quiz cleared!",
+			"Question {{n}} added, and mixed into {{count}} variant(s).",
 			"No file selected.",
 			"File imported",
 			"Failed to import quiz data.",
@@ -517,6 +612,7 @@
 			"Introduce las instrucciones",
 			"Fecha",
 			"Introduce la fecha",
+			"Etiquetas",
 			"Añadir nueva pregunta",
 			"Guardar progreso",
 			"Cargar progreso",
@@ -525,8 +621,8 @@
 			"Importar datos del examen",
 			"Generar documento de Word",
 			"Imprimir hoja de respuestas",
-			"Mezclar preguntas",
-			"Mezclar respuestas",
+			"Crear variante",
+			"Añadir etiqueta",
 			"Vaciar examen",
 			"Cerrar",
 			"Vista previa del examen",
@@ -534,6 +630,38 @@
 			"Texto de la pregunta",
 			"Explicación (opcional)",
 			"Quitar pregunta",
+			"Mueve la pregunta a la papelera, donde puedes restaurarla",
+			"Mueve la pregunta a la papelera: la pierden todas las variantes, y puedes restaurarla allí",
+			"Id estable: las variantes apuntan a esto, no a la posición de arriba",
+			"Las variantes son formularios impresos adicionales del mismo examen: cada una elige su propio orden de preguntas y de opciones. Las preguntas viven en la lista de arriba y las comparten todas.",
+			"Las preguntas nuevas entran en todas las variantes, en una posición aleatoria en las que mezclan su orden.",
+			"Nombre de la variante",
+			"variante",
+			"Mezclar preguntas",
+			"Mezclar opciones",
+			"Variante",
+			"Acciones",
+			"Principal",
+			"—",
+			"Variante {{variant}} mezclada de nuevo.",
+			"Volver a mezclar esta variante: nuevo orden de preguntas y de opciones",
+			"¿Volver a mezclar la variante {{variant}}? Cualquier hoja de respuestas que hayas impreso para ella queda desactualizada.",
+			"Eliminar esta variante",
+			"Se fija al crear la variante; el botón de volver a mezclar saca un orden nuevo",
+			"Compartida con todas las variantes: es la misma opción allí, sea cual sea la letra bajo la que aparece aquí",
+			"Ya existe una {{kind}} llamada {{name}}.",
+			"Clave",
+			"Valor",
+			"Acciones",
+			"etiqueta",
+			"Eliminar esta etiqueta",
+			"clave de la etiqueta",
+			"valor de la etiqueta",
+			"Papelera",
+			"Papelera ({{count}})",
+			"Preguntas eliminadas ({{count}})",
+			"La papelera está vacía.",
+			"Restaurar",
 			"Documento de examen",
 			"Hoja de respuestas",
 			"{{title}} - Hoja de respuestas",
@@ -543,6 +671,7 @@
 			"¡Progreso cargado!",
 			"No se encontró ningún progreso guardado.",
 			"¡Examen vaciado!",
+			"Pregunta {{n}} añadida y mezclada en {{count}} variante(s).",
 			"Ningún archivo seleccionado.",
 			"Archivo importado",
 			"No se pudieron importar los datos del examen.",
@@ -560,6 +689,7 @@
 			"Saisissez les consignes",
 			"Date",
 			"Saisissez la date",
+			"Étiquettes",
 			"Ajouter une question",
 			"Enregistrer la progression",
 			"Charger la progression",
@@ -568,8 +698,8 @@
 			"Importer les données du quiz",
 			"Générer un document Word",
 			"Imprimer la grille de réponses",
-			"Mélanger les questions",
-			"Mélanger les réponses",
+			"Créer une variante",
+			"Ajouter une étiquette",
 			"Effacer le quiz",
 			"Fermer",
 			"Aperçu du quiz",
@@ -577,6 +707,38 @@
 			"Texte de la question",
 			"Explication (facultatif)",
 			"Supprimer la question",
+			"Déplace la question vers la corbeille, où vous pouvez la restaurer",
+			"Déplace la question vers la corbeille : toutes les variantes la perdent, et vous pouvez la restaurer là",
+			"Identifiant stable : les variantes pointent sur lui, pas sur la position ci-dessus",
+			"Les variantes sont des formulaires imprimés supplémentaires du même quiz : chacune choisit son propre ordre de questions et de choix. Les questions se trouvent dans la liste ci-dessus et sont partagées par toutes.",
+			"Les nouvelles questions rejoignent toutes les variantes, à une position aléatoire dans celles qui mélangent leur ordre.",
+			"Nom de la variante",
+			"variante",
+			"Mélanger les questions",
+			"Mélanger les choix",
+			"Variante",
+			"Actions",
+			"Principal",
+			"—",
+			"Variante {{variant}} remélangée.",
+			"Remélanger cette variante : nouvel ordre des questions et des choix",
+			"Remélanger la variante {{variant}} ? Toute grille de réponses imprimée pour elle devient obsolète.",
+			"Supprimer cette variante",
+			"Fixé à la création de la variante : le bouton de remélange tire un nouvel ordre",
+			"Partagée avec toutes les variantes : le même choix dans toutes, quelle que soit la lettre sous laquelle il apparaît ici",
+			"Une {{kind}} nommée {{name}} existe déjà.",
+			"Clé",
+			"Valeur",
+			"Actions",
+			"étiquette",
+			"Supprimer cette étiquette",
+			"clé de l'étiquette",
+			"valeur de l'étiquette",
+			"Corbeille",
+			"Corbeille ({{count}})",
+			"Questions supprimées ({{count}})",
+			"La corbeille est vide.",
+			"Restaurer",
 			"Document du quiz",
 			"Grille de réponses",
 			"{{title}} - Grille de réponses",
@@ -586,6 +748,7 @@
 			"Progression chargée!",
 			"Aucune progression enregistrée trouvée.",
 			"Quiz effacé!",
+			"Question {{n}} ajoutée et mélangée dans {{count}} variante(s).",
 			"Aucun fichier sélectionné.",
 			"Fichier importé",
 			"Échec de l'importation des données du quiz.",
@@ -614,7 +777,7 @@
 		const value = entry[key];
 		return typeof value === "string" ? value : void 0;
 	}
-	function escapeHTML$1(value) {
+	function escapeHTML$2(value) {
 		return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 	}
 	function t(key, params) {
@@ -622,7 +785,7 @@
 		const fallback = locales["en"];
 		const template = lookupIndexed(active, key) ?? lookupKey(active, key) ?? lookupIndexed(fallback, key) ?? lookupKey(fallback, key) ?? key;
 		if (!params) return template;
-		return template.replace(/\{\{(\w+)\}\}/g, (match, name) => Object.prototype.hasOwnProperty.call(params, name) ? escapeHTML$1(params[name]) : match);
+		return template.replace(/\{\{(\w+)\}\}/g, (match, name) => Object.prototype.hasOwnProperty.call(params, name) ? escapeHTML$2(params[name]) : match);
 	}
 	function setLocale(lang) {
 		if (!locales[lang]) return false;
@@ -682,6 +845,130 @@
 		applyLanguage(env.root ?? document);
 		return lang;
 	}
+	// src/keyedTable.js
+	var KEY_DUPLICATE_CLASS = "kt-key-duplicate";
+	var DELETE_BUTTON_CLASS = "kt-delete-btn";
+	function escapeHTML$1(value) {
+		return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+	}
+	function handlerArg$1(value) {
+		return escapeHTML$1(JSON.stringify(value));
+	}
+	function createKeyedTable(config) {
+		const { keyInputId, createButtonId, tableId, errorId, existingKeys, duplicateMessage, create, getRows, renderRow, columnHeadings, onDelete, isKeyUsable = (key) => key !== "", rowClass = () => "", renderHeadRow = null, hideTable = () => false, deleteGlyph = "×", deleteTooltip = () => "", submitOnEnter = [] } = config;
+		const byId = (id) => id ? document.getElementById(id) : null;
+		const keyInput = () => byId(keyInputId);
+		const createButton = () => byId(createButtonId);
+		const table = () => byId(tableId);
+		const errorElement = () => byId(errorId);
+		function currentKey() {
+			const box = keyInput();
+			return box === null ? "" : box.value.trim();
+		}
+		function refreshGuard() {
+			const box = keyInput();
+			if (box === null) return;
+			const key = currentKey();
+			const duplicate = key !== "" && existingKeys().includes(key);
+			box.classList.toggle(KEY_DUPLICATE_CLASS, duplicate);
+			const button = createButton();
+			if (button !== null) button.disabled = duplicate || !isKeyUsable(key);
+			const error = errorElement();
+			if (error !== null) {
+				if (duplicate) {
+					error.innerHTML = duplicateMessage(key);
+					error.hidden = false;
+				} else {
+					error.hidden = true;
+					error.innerHTML = "";
+				}
+			}
+		}
+		function rowHTML(row) {
+			const { key, cells, actions = "" } = renderRow(row);
+			const keyArg = handlerArg$1(key);
+			const hint = escapeHTML$1(deleteTooltip());
+			const deleteButton = `<button type="button" class="variant-icon-btn variant-delete-btn ${DELETE_BUTTON_CLASS}" title="${hint}" aria-label="${hint}" data-key="${escapeHTML$1(String(key))}" data-keyed-table="${keyArg}">${escapeHTML$1(deleteGlyph)}</button>`;
+			const rowClasses = rowClass(row);
+			return `<tr${rowClasses ? ` class="${escapeHTML$1(rowClasses)}"` : ""} data-key="${escapeHTML$1(String(key))}">${cells}<td class="variant-actions">${actions}${deleteButton}</td></tr>`;
+		}
+		function actionsHeadingCell() {
+			return `<th>${escapeHTML$1(columnHeadings().actions)}</th>`;
+		}
+		function render() {
+			const element = table();
+			if (element === null) return;
+			if (hideTable()) {
+				element.innerHTML = "";
+				element.hidden = true;
+				refreshGuard();
+				return;
+			}
+			const rows = getRows();
+			const headRow = renderHeadRow === null ? "" : renderHeadRow();
+			if (rows.length === 0 && headRow === "") {
+				element.innerHTML = "";
+				element.hidden = true;
+				refreshGuard();
+				return;
+			}
+			const headings = columnHeadings().columns.map((label) => `<th>${escapeHTML$1(label)}</th>`).join("");
+			const body = rows.map((row) => rowHTML(row)).join("");
+			element.innerHTML = `<thead><tr>${headings}${actionsHeadingCell()}</tr></thead><tbody>${headRow}${body}</tbody>`;
+			element.hidden = false;
+			refreshGuard();
+		}
+		function createItem() {
+			const key = currentKey();
+			if (key !== "" && existingKeys().includes(key)) {
+				refreshGuard();
+				return false;
+			}
+			if (!isKeyUsable(key)) return false;
+			const state = create.readState();
+			if (state === null || state === void 0) return false;
+			create.commit(state);
+			render();
+			return true;
+		}
+		function removeItem(key) {
+			if (onDelete(key) === false) return false;
+			render();
+			return true;
+		}
+		if (typeof document !== "undefined") {
+			document.addEventListener("input", (event) => {
+				const box = event.target;
+				if (box && box.id && box.id === keyInputId) refreshGuard();
+			});
+			document.addEventListener("click", (event) => {
+				const target = event.target;
+				if (!target || typeof target.closest !== "function") return;
+				const button = target.closest(`.${DELETE_BUTTON_CLASS}`);
+				if (button === null) return;
+				const owner = table();
+				if (owner === null || !owner.contains(button)) return;
+				removeItem(button.getAttribute("data-key"));
+			});
+			if (submitOnEnter.length > 0) document.addEventListener("keydown", (event) => {
+				if (event.key !== "Enter") return;
+				const box = event.target;
+				if (!box || !box.id || !submitOnEnter.includes(box.id)) return;
+				event.preventDefault();
+				if (createItem()) {
+					const box2 = keyInput();
+					if (box2 !== null && typeof box2.focus === "function") box2.focus();
+				}
+			});
+		}
+		return {
+			render,
+			refreshGuard,
+			createItem,
+			removeItem,
+			currentKey
+		};
+	}
 	// src/ui.js
 	function notify(msg) {
 		alert(msg);
@@ -690,6 +977,161 @@
 	var ANSWER_ROWS_PER_QUESTION = 4;
 	var tags = {};
 	var variants = {};
+	var activeVariant = null;
+	var trashOpen = false;
+	var VARIANT_DOM_IDS = [
+		"variantsSection",
+		"variantName",
+		"variantShuffleQuestions",
+		"variantShuffleAnswers",
+		"variantsTable"
+	];
+	function variantsElements() {
+		const found = {};
+		let any = false;
+		for (const id of VARIANT_DOM_IDS) {
+			found[id] = document.getElementById(id);
+			if (found[id]) any = true;
+		}
+		return any ? found : null;
+	}
+	function hasVariant(name) {
+		return Object.prototype.hasOwnProperty.call(variants, name);
+	}
+	var VARIANT_NAME_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+	function suggestVariantName() {
+		for (const letter of VARIANT_NAME_LETTERS) if (!hasVariant(letter)) return letter;
+		for (const letter of VARIANT_NAME_LETTERS) {
+			const name = letter + "2";
+			if (!hasVariant(name)) return name;
+		}
+		return "";
+	}
+	function liveQuestions() {
+		return questions.filter((q) => q.deleted !== true);
+	}
+	function deadQuestions() {
+		return questions.filter((q) => q.deleted === true);
+	}
+	function variantRecords(name) {
+		return hasVariant(name) ? variants[name] : void 0;
+	}
+	function answersShuffledIn(record) {
+		return Array.isArray(record.answerOrder) && record.answerOrder.length > 0;
+	}
+	function displayOrderFor(question, record) {
+		const n = answerCount(question);
+		const row = record.answerOrder;
+		if (!Array.isArray(row) || row.length === 0) return Array.from({ length: n }, (_, i) => i);
+		const used =  new Set();
+		const order = [];
+		for (const i of row) if (Number.isInteger(i) && i >= 0 && i < n && !used.has(i)) {
+			used.add(i);
+			order.push(i);
+		}
+		for (let i = 0; i < n; i++) if (!used.has(i)) order.push(i);
+		return order;
+	}
+	function isCanonicalOrder(question, record) {
+		return displayOrderFor(question, record).every((i, pos) => i === pos);
+	}
+	function answerCount(question) {
+		return Array.isArray(question.answers) ? question.answers.length : 0;
+	}
+	function presentsInLogOrder(records) {
+		const position =  new Map();
+		liveQuestions().forEach((question, index) => {
+			if (!position.has(question.id)) position.set(question.id, index);
+		});
+		const seen =  new Set();
+		let last = -1;
+		for (const record of records) {
+			if (!Number.isInteger(record.id) || !position.has(record.id)) continue;
+			if (seen.has(record.id)) continue;
+			seen.add(record.id);
+			const index = position.get(record.id);
+			if (index < last) return false;
+			last = index;
+		}
+		return true;
+	}
+	function questionsShuffledInVariant(name) {
+		const records = variantRecords(name);
+		return Array.isArray(records) ? !presentsInLogOrder(records) : false;
+	}
+	function canReshuffle(name) {
+		const records = variantRecords(name);
+		if (!Array.isArray(records) || records.length === 0) return false;
+		return !presentsInLogOrder(records) || answersShuffledInVariant(name);
+	}
+	function answersShuffledInVariant(name) {
+		const records = variantRecords(name);
+		if (!Array.isArray(records)) return false;
+		for (const record of records) {
+			const question = Number.isInteger(record.id) ? findQuestion(record.id) : void 0;
+			if (question !== void 0 && question.deleted !== true) {
+				if (answersShuffledIn(record) && !isCanonicalOrder(question, record)) return true;
+			}
+		}
+		return false;
+	}
+	function fisherYates(array) {
+		for (let i = array.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[array[i], array[j]] = [array[j], array[i]];
+		}
+		return array;
+	}
+	function shuffledAnswerOrder(question) {
+		return fisherYates(Array.from({ length: answerCount(question) }, (_, i) => i));
+	}
+	function replaceVariant(name, records) {
+		variants = Object.fromEntries([...Object.keys(variants).map((key) => [key, key === name ? records : variants[key]]), ...hasVariant(name) ? [] : [[name, records]]]);
+	}
+	function dropVariant(name) {
+		variants = Object.fromEntries(Object.keys(variants).filter((key) => key !== name).map((key) => [key, variants[key]]));
+	}
+	function referencesId(records, id) {
+		return records.some((record) => record !== null && record.id === id);
+	}
+	function insertIntoVariants(question) {
+		for (const name of Object.keys(variants)) {
+			const records = variantRecords(name);
+			if (!Array.isArray(records) || referencesId(records, question.id)) continue;
+			const record = { id: question.id };
+			if (answersShuffledInVariant(name)) record.answerOrder = shuffledAnswerOrder(question);
+			const next = [...records];
+			const where = presentsInLogOrder(records) ? next.length : Math.floor(Math.random() * (next.length + 1));
+			next.splice(where, 0, record);
+			replaceVariant(name, next);
+		}
+	}
+	function findQuestion(id) {
+		return questions.find((q) => q.id === id);
+	}
+	function quizView() {
+		if (activeVariant === null) return liveQuestions().map((question) => ({
+			record: {},
+			question,
+			display: Array.from({ length: answerCount(question) }, (_, i) => i)
+		}));
+		const records = variantRecords(activeVariant);
+		if (!Array.isArray(records)) return [];
+		const view = [];
+		for (const record of records) {
+			const question = Number.isInteger(record.id) ? findQuestion(record.id) : void 0;
+			if (question === void 0 || question.deleted === true) continue;
+			view.push({
+				record,
+				question,
+				display: displayOrderFor(question, record)
+			});
+		}
+		return view;
+	}
+	function variantFileSuffix() {
+		return activeVariant === null ? "" : "_" + String(activeVariant).toLowerCase().replace(/[^a-z0-9]+/gi, "_");
+	}
 	function getQuizData() {
 		return buildQuizPayload(document.getElementById("quizTitle"), document.getElementById("teacherName"), document.getElementById("instructions"), document.getElementById("quizDate"), questions, tags, variants);
 	}
@@ -699,8 +1141,14 @@
 		document.getElementById("instructions").value = data.instructions || "";
 		document.getElementById("quizDate").value = data.date || "";
 		tags = data.tags ? { ...data.tags } : {};
+		renderTagsSection();
 		variants = data.variants ? { ...data.variants } : {};
-		questions = data.questions || [];
+		trashOpen = !!data.trashOpen;
+		questions = data.questions ? data.questions.map((q) => ({ ...q })) : [];
+		let nextId = nextQuestionId(questions);
+		for (const q of questions) if (!Number.isInteger(q.id)) q.id = nextId++;
+		activeVariant = null;
+		trashOpen = false;
 	}
 	function addQuestion() {
 		const question = getVersionOrThrow(CURRENT_VERSION).blankQuestion();
@@ -708,64 +1156,371 @@
 		question.correctAnswers = Array.from({ length: ANSWER_ROWS_PER_QUESTION }, () => false);
 		question.id = nextQuestionId(questions);
 		questions.push(question);
+		insertIntoVariants(question);
+		const forms = Object.keys(variants).length;
+		activeVariant = null;
+		trashOpen = false;
+		if (forms > 0) notify(t(69, {
+			n: questions.length,
+			count: forms
+		}));
 		renderQuestions();
 	}
-	function removeQuestion(index) {
-		questions.splice(index, 1);
+	function removeQuestion(id) {
+		const question = findQuestion(id);
+		if (question === void 0) return;
+		question.deleted = true;
 		renderQuestions();
+	}
+	function restoreQuestion(id) {
+		const question = findQuestion(id);
+		if (question === void 0) return;
+		delete question.deleted;
+		insertIntoVariants(question);
+		renderQuestions();
+	}
+	function toggleTrash() {
+		trashOpen = !trashOpen;
+		if (trashOpen) activeVariant = null;
+		renderQuestions();
+	}
+	function confirmDiscard(message) {
+		if (typeof window === "undefined" || typeof window.confirm !== "function") return true;
+		return window.confirm(message) === true;
 	}
 	function escapeHTML(str) {
 		return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 	}
+	function handlerArg(value) {
+		return escapeHTML(JSON.stringify(value));
+	}
+	function appendHTML(container, html) {
+		const template = document.createElement("template");
+		template.innerHTML = html.trim();
+		container.appendChild(template.content);
+	}
+	function optionRowHTML(question, display, position, idArg, sharedHint) {
+		const canonical = display[position];
+		const letter = String.fromCharCode(65 + position);
+		const value = escapeHTML(question.answers[canonical]);
+		const checked = Array.isArray(question.correctAnswers) && question.correctAnswers[canonical] === true ? "checked" : "";
+		return `
+    <div class="answer-row">
+      <label${sharedHint === null ? "" : " title=\"" + escapeHTML(sharedHint) + "\""}>${letter}</label>
+      <input type="text" value="${value}" oninput="updateAnswer(${idArg}, ${canonical}, this.value)">
+      <input type="checkbox" ${checked} onchange="updateCorrectAnswer(${idArg}, ${canonical}, this.checked)">
+    </div>`;
+	}
+	function cardHeadingHTML(question, position) {
+		return `
+    <h4>
+      <span class="question-heading-text">${t(24, { n: position })}</span>
+      <span class="question-id-badge" title="${escapeHTML(t(30))}">#${escapeHTML(question.id)}</span>
+    </h4>`;
+	}
+	function questionCard(item, position) {
+		const { question, display } = item;
+		const idArg = handlerArg(question.id);
+		const inVariant = activeVariant !== null;
+		const removeButton = "<button class=\"btn-danger\" title=\"" + escapeHTML(inVariant ? t(29) : t(28)) + "\" onclick=\"removeQuestion(" + idArg + ")\">" + t(27) + "</button>";
+		const sharedHint = inVariant ? t(46) : null;
+		return `
+    <div class="question">
+      ${cardHeadingHTML(question, position)}
+      <div>
+        <label>${t(25)}</label>
+        <input type="text" value="${escapeHTML(question.text)}" oninput="updateQuestionText(${idArg}, this.value)">
+      </div>
+      ${Array.from({ length: display.length }, (_, position2) => optionRowHTML(question, display, position2, idArg, sharedHint)).join("")}
+      <div>
+        <label>${t(26)}</label>
+        <textarea oninput="updateExplanation(${idArg}, this.value)">${escapeHTML(question.explanation ?? "")}</textarea>
+      </div>
+      ${removeButton}
+    </div>`;
+	}
+	function trashCard(question, position) {
+		const idArg = handlerArg(question.id);
+		const options = question.answers.map((answer, index) => `<p class="trash-option">${String.fromCharCode(65 + index)}. ${escapeHTML(answer)}${question.correctAnswers?.[index] === true ? " " + t(63) : ""}</p>`).join("");
+		return `
+    <div class="trash-card">
+      ${cardHeadingHTML(question, position)}
+      <p>${escapeHTML(question.text)}</p>
+      ${options}
+      <button onclick="restoreQuestion(${idArg})">${t(59)}</button>
+    </div>`;
+	}
+	function renderTrashSection(container) {
+		const dead = deadQuestions();
+		const section = document.createElement("div");
+		section.className = "trash-section";
+		section.innerHTML = `
+    <h4 class="trash-heading">${t(57, { count: dead.length })}</h4>
+    ${dead.length === 0 ? `<p class="trash-empty">${t(58)}</p>` : dead.map((question, index) => trashCard(question, index + 1)).join("")}`;
+		container.appendChild(section);
+	}
+	function logRowHTML() {
+		const active = activeVariant === null;
+		const na = `<td class="variant-na">${escapeHTML(t(40))}</td>`;
+		return `
+    <tr${active ? " class=\"variant-active\"" : ""}>
+      <td><button class="variant-name-link" onclick="activateLog()">${t(39)}</button></td>
+      ${na}
+      ${na}
+      ${na}
+    </tr>`;
+	}
+	var RESHUFFLE_GLYPH = "🔀";
+	var variantTable = createKeyedTable({
+		keyInputId: "variantName",
+		createButtonId: "createVariantBtn",
+		tableId: "variantsTable",
+		errorId: "variantError",
+		existingKeys: () => Object.keys(variants),
+		duplicateMessage: (name) => t(47, {
+			kind: t(34),
+			name
+		}),
+		isKeyUsable: () => true,
+		create: {
+			readState() {
+				const elements = variantsElements();
+				const name = (elements && elements.variantName ? elements.variantName.value.trim() : "") || suggestVariantName();
+				if (name === "" || hasVariant(name)) return null;
+				return {
+					name,
+					shuffleQuestionsOn: !elements || !elements.variantShuffleQuestions ? true : elements.variantShuffleQuestions.checked,
+					shuffleAnswersOn: !elements || !elements.variantShuffleAnswers ? true : elements.variantShuffleAnswers.checked
+				};
+			},
+			commit(state) {
+				let records = liveQuestions().map((question) => {
+					const record = { id: question.id };
+					if (state.shuffleAnswersOn) record.answerOrder = shuffledAnswerOrder(question);
+					return record;
+				});
+				if (state.shuffleQuestionsOn) records = fisherYates(records);
+				replaceVariant(state.name, records);
+				activeVariant = state.name;
+				trashOpen = false;
+				const elements = variantsElements();
+				if (elements && elements.variantName) elements.variantName.value = suggestVariantName();
+			}
+		},
+		getRows: () => Object.keys(variants).map((name) => ({ name })),
+		renderRow(row) {
+			if (!Array.isArray(variantRecords(row.name))) return {
+				key: row.name,
+				cells: "",
+				actions: ""
+			};
+			const setting = (on) => `<input type="checkbox" ${on ? "checked" : ""} disabled title="${escapeHTML(t(45))}">`;
+			const reshuffleHint = escapeHTML(t(42));
+			const nameArg = handlerArg(row.name);
+			const reshuffle = `<button class="variant-icon-btn variant-reshuffle-btn" title="${reshuffleHint}" aria-label="${reshuffleHint}"${canReshuffle(row.name) ? "" : " disabled"} onclick="reshuffleVariant(${nameArg})">${RESHUFFLE_GLYPH}</button>`;
+			return {
+				key: row.name,
+				cells: `<td><button class="variant-name-link" onclick="activateVariant(${nameArg})">${escapeHTML(row.name)}</button></td><td>${setting(questionsShuffledInVariant(row.name))}</td><td>${setting(answersShuffledInVariant(row.name))}</td>`,
+				actions: reshuffle
+			};
+		},
+		rowClass: (row) => activeVariant === row.name ? "variant-active" : "",
+		columnHeadings() {
+			return {
+				columns: [
+					t(37),
+					t(35),
+					t(36)
+				],
+				actions: t(38)
+			};
+		},
+		renderHeadRow: logRowHTML,
+		deleteGlyph: "❌",
+		onDelete(name) {
+			if (!hasVariant(name)) return false;
+			dropVariant(name);
+			if (activeVariant === name) activeVariant = null;
+			renderQuestions();
+			return true;
+		},
+		deleteTooltip: () => t(44),
+		hideTable: () => questions.length === 0 && Object.keys(variants).length === 0
+	});
+	function renderTrashToggle() {
+		const toggle = document.getElementById("trashToggleBtn");
+		if (toggle === null) return;
+		const dead = deadQuestions().length;
+		toggle.textContent = dead > 0 ? t(56, { count: dead }) : t(55);
+		toggle.setAttribute("aria-pressed", trashOpen ? "true" : "false");
+	}
+	function renderPropagateHint() {
+		const hint = document.getElementById("propagateHint");
+		if (hint === null) return;
+		hint.hidden = !Object.keys(variants).some((name) => questionsShuffledInVariant(name));
+	}
+	function renderVariantsSection() {
+		const elements = variantsElements();
+		if (elements === null) return;
+		const box = elements.variantName;
+		if (box !== null) {
+			const value = box.value.trim();
+			if (value === "" || hasVariant(value)) box.value = suggestVariantName();
+		}
+		variantTable.render();
+	}
+	function tagRowsData() {
+		return Object.keys(tags).map((key) => ({
+			key,
+			value: tags[key]
+		}));
+	}
+	var tagsTable = createKeyedTable({
+		keyInputId: "tagKey",
+		createButtonId: "addTagBtn",
+		tableId: "tagsTable",
+		errorId: "tagsError",
+		existingKeys: () => Object.keys(tags),
+		duplicateMessage: (key) => t(47, {
+			kind: t(51),
+			name: key
+		}),
+		isKeyUsable: (key) => key.trim() !== "",
+		submitOnEnter: ["tagKey", "tagValue"],
+		create: {
+			readState() {
+				const keyBox = document.getElementById("tagKey");
+				const valueBox = document.getElementById("tagValue");
+				const key = keyBox === null ? "" : keyBox.value.trim();
+				if (key === "" || Object.prototype.hasOwnProperty.call(tags, key)) return null;
+				return {
+					key,
+					value: valueBox === null ? "" : valueBox.value
+				};
+			},
+			commit(state) {
+				tags = Object.fromEntries([...Object.keys(tags).map((key) => [key, tags[key]]), [state.key, state.value]]);
+				const keyBox = document.getElementById("tagKey");
+				const valueBox = document.getElementById("tagValue");
+				if (keyBox !== null) keyBox.value = "";
+				if (valueBox !== null) valueBox.value = "";
+			}
+		},
+		getRows: tagRowsData,
+		renderRow(row) {
+			return {
+				key: row.key,
+				cells: `<td class="tag-key">${escapeHTML(row.key)}</td><td class="tag-value">${escapeHTML(row.value)}</td>`
+			};
+		},
+		columnHeadings() {
+			return {
+				columns: [t(48), t(49)],
+				actions: t(50)
+			};
+		},
+		onDelete(key) {
+			if (!Object.prototype.hasOwnProperty.call(tags, key)) return false;
+			tags = Object.fromEntries(Object.keys(tags).filter((existing) => existing !== key).map((existing) => [existing, tags[existing]]));
+			return true;
+		},
+		deleteTooltip: () => t(52),
+		deleteGlyph: "❌",
+		hideTable: () => Object.keys(tags).length === 0
+	});
+	function renderTagsSection() {
+		tagsTable.render();
+	}
+	function addTag() {
+		tagsTable.createItem();
+	}
+	function deleteTag(key) {
+		tagsTable.removeItem(key);
+	}
 	function renderQuestions() {
 		const container = document.getElementById("questionsContainer");
 		container.innerHTML = "";
-		questions.forEach((q, index) => {
-			const questionDiv = document.createElement("div");
-			questionDiv.className = "question";
-			questionDiv.innerHTML = `
-      <h4>${t(23, { n: index + 1 })}</h4>
-      <div>
-        <label>${t(24)}</label>
-        <input type="text" value="${escapeHTML(q.text)}" oninput="updateQuestionText(${index}, this.value)">
-      </div>
-      ${q.answers.map((a, i) => `
-        <div class="answer-row">
-          <label>${String.fromCharCode(65 + i)}</label>
-          <input type="text" value="${escapeHTML(a)}" oninput="updateAnswer(${index}, ${i}, this.value)">
-          <input type="checkbox" ${q.correctAnswers[i] ? "checked" : ""} onchange="updateCorrectAnswer(${index}, ${i}, this.checked)">
-        </div>`).join("")}
-      <div>
-        <label>${t(25)}</label>
-        <textarea oninput="updateExplanation(${index}, this.value)">${escapeHTML(q.explanation)}</textarea>
-      </div>
-      <button class="btn-danger" onclick="removeQuestion(${index})">${t(26)}</button>
-    `;
-			container.appendChild(questionDiv);
+		appendHTML(container, quizView().map((item, index) => questionCard(item, index + 1)).join(""));
+		if (activeVariant === null && trashOpen) renderTrashSection(container);
+		renderTrashToggle();
+		renderPropagateHint();
+		renderVariantsSection();
+	}
+	function createVariant() {
+		if (!variantTable.createItem()) return false;
+		renderQuestions();
+		return true;
+	}
+	function activateVariant(name) {
+		if (!Array.isArray(variantRecords(name))) return;
+		activeVariant = name;
+		trashOpen = false;
+		renderQuestions();
+	}
+	function activateLog() {
+		activeVariant = null;
+		trashOpen = false;
+		renderQuestions();
+	}
+	function deleteVariant(name) {
+		if (!hasVariant(name)) return;
+		dropVariant(name);
+		if (activeVariant === name) activeVariant = null;
+		renderQuestions();
+	}
+	function reshuffleVariant(name) {
+		const records = variantRecords(name);
+		if (!Array.isArray(records)) return;
+		const questionShuffled = !presentsInLogOrder(records);
+		const answerShuffled = answersShuffledInVariant(name);
+		if (!questionShuffled && !answerShuffled) return;
+		if (!confirmDiscard(t(43, { variant: name }))) return;
+		let next = records;
+		if (answerShuffled) next = next.map((record) => {
+			const question = Number.isInteger(record.id) ? findQuestion(record.id) : void 0;
+			if (question === void 0) return record;
+			const fresh = {
+				...record,
+				answerOrder: shuffledAnswerOrder(question)
+			};
+			if (isCanonicalOrder(question, fresh)) delete fresh.answerOrder;
+			return fresh;
 		});
+		if (questionShuffled) next = fisherYates([...next]);
+		replaceVariant(name, next);
+		notify(t(41, { variant: name }));
+		renderQuestions();
 	}
-	function updateQuestionText(index, value) {
-		questions[index].text = value;
+	function updateQuestionText(id, value) {
+		const question = findQuestion(id);
+		if (question === void 0) return;
+		question.text = value;
 	}
-	function updateAnswer(qIndex, aIndex, value) {
-		questions[qIndex].answers[aIndex] = value;
+	function updateAnswer(id, aIndex, value) {
+		const question = findQuestion(id);
+		if (question === void 0 || !Array.isArray(question.answers)) return;
+		question.answers[aIndex] = value;
 	}
-	function updateCorrectAnswer(qIndex, aIndex, isChecked) {
-		questions[qIndex].correctAnswers[aIndex] = isChecked;
+	function updateCorrectAnswer(id, aIndex, isChecked) {
+		const question = findQuestion(id);
+		if (question === void 0 || !Array.isArray(question.correctAnswers)) return;
+		question.correctAnswers[aIndex] = isChecked;
 	}
-	function updateExplanation(index, value) {
-		questions[index].explanation = value;
+	function updateExplanation(id, value) {
+		const question = findQuestion(id);
+		if (question === void 0) return;
+		question.explanation = value;
 	}
 	function saveProgress() {
 		const quizData = getQuizData();
 		localStorage.setItem("quizData", serializeQuiz(quizData));
-		notify(t(32));
+		notify(t(65));
 	}
 	function importErrorMessage(err) {
-		if (err instanceof UnsupportedSchemaVersionError) return t(39, { version: err.version });
-		if (err instanceof QuizImportError) return `${t(38)} ${err.message}`;
+		if (err instanceof UnsupportedSchemaVersionError) return t(73, { version: err.version });
+		if (err instanceof QuizImportError) return `${t(72)} ${err.message}`;
 		console.error(err);
-		return t(38);
+		return t(72);
 	}
 	function applyImportedQuiz(text, successMsg) {
 		try {
@@ -781,8 +1536,8 @@
 	}
 	function loadProgress() {
 		const saved = localStorage.getItem("quizData");
-		if (saved) applyImportedQuiz(saved, t(33));
-		else notify(t(34));
+		if (saved) applyImportedQuiz(saved, t(66));
+		else notify(t(67));
 	}
 	function previewQuiz() {
 		const previewContent = document.getElementById("previewContent");
@@ -790,12 +1545,13 @@
     <h3>${escapeHTML(document.getElementById("quizTitle").value)}</h3>
     <p><strong>${t(4)}:</strong> ${escapeHTML(document.getElementById("teacherName").value)}</p>
     <p><strong>${t(8)}:</strong> ${escapeHTML(document.getElementById("quizDate").value)}</p>
+    ${activeVariant === null ? "" : `<p><strong>${t(37)}:</strong> ${escapeHTML(activeVariant)}</p>`}
     <p>${escapeHTML(document.getElementById("instructions").value)}</p>
-    ${questions.map((q, i) => `
+    ${quizView().map((item, i) => `
       <div>
-        <h4>${t(23, { n: i + 1 })}</h4>
-        <p>${escapeHTML(q.text)}</p>
-        ${q.answers.map((a, j) => `<p style='margin-left:20px;'>${String.fromCharCode(65 + j)}. ${escapeHTML(a)}</p>`).join("")}
+        <h4>${t(24, { n: i + 1 })}</h4>
+        <p>${escapeHTML(item.question.text)}</p>
+        ${item.display.map((canonical, j) => `<p style='margin-left:20px;'>${String.fromCharCode(65 + j)}. ${escapeHTML(item.question.answers[canonical])}</p>`).join("")}
       </div>`).join("")}
   `;
 		document.getElementById("previewModal").style.display = "block";
@@ -804,13 +1560,16 @@
 		document.getElementById("previewModal").style.display = "none";
 	}
 	function exportQuizData() {
-		const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(serializeQuiz(getQuizData()));
+		const jsonStr = serializeQuiz(getQuizData());
+		const blob = new Blob([jsonStr], { type: "application/json" });
+		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
-		a.setAttribute("href", dataStr);
+		a.setAttribute("href", url);
 		a.setAttribute("download", "quiz_data.json");
 		document.body.appendChild(a);
 		a.click();
-		a.remove();
+		document.body.removeChild(a);
+		URL.revokeObjectURL(url);
 	}
 	function importQuizData() {
 		document.getElementById("importFileInput").click();
@@ -818,17 +1577,17 @@
 	function handleFileImport(event) {
 		const file = event.target.files[0];
 		if (!file) {
-			notify(t(36));
+			notify(t(70));
 			return Promise.resolve(false);
 		}
 		const reader = new FileReader();
 		const settled = new Promise((resolve) => {
 			reader.onload = (e) => {
-				resolve(applyImportedQuiz(e.target.result, t(37)));
+				resolve(applyImportedQuiz(e.target.result, t(71)));
 				event.target.value = "";
 			};
 			reader.onerror = () => {
-				notify(t(38));
+				notify(t(72));
 				event.target.value = "";
 				resolve(false);
 			};
@@ -840,19 +1599,19 @@
 		let docContent = `
     <!DOCTYPE html>
     <html lang="${escapeHTML(getLocale())}">
-    <head><meta charset="UTF-8"><title>${t(27)}</title></head><body>`;
+    <head><meta charset="UTF-8"><title>${t(60)}</title></head><body>`;
 		docContent += `
     <h2>${escapeHTML(document.getElementById("quizTitle").value)}</h2>
     <p><strong>${t(4)}:</strong> ${escapeHTML(document.getElementById("teacherName").value)}</p>
     <p><strong>${t(8)}:</strong> ${escapeHTML(document.getElementById("quizDate").value)}</p>
     <p>${escapeHTML(document.getElementById("instructions").value)}</p>`;
-		questions.forEach((q, i) => {
+		quizView().forEach((item, i) => {
 			docContent += `
       <div>
-        <h4>${t(23, { n: i + 1 })}</h4>
-        <p>${escapeHTML(q.text)}</p>`;
-			q.answers.forEach((a, idx) => {
-				docContent += `<p style='margin-left:20px;'>${String.fromCharCode(65 + idx)}. ${escapeHTML(a)}</p>`;
+        <h4>${t(24, { n: i + 1 })}</h4>
+        <p>${escapeHTML(item.question.text)}</p>`;
+			item.display.forEach((canonical, position) => {
+				docContent += `<p style='margin-left:20px;'>${String.fromCharCode(65 + position)}. ${escapeHTML(item.question.answers[canonical])}</p>`;
 			});
 			docContent += `</div>`;
 		});
@@ -861,7 +1620,7 @@
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
-		link.download = "quiz_document.doc";
+		link.download = "quiz_document" + variantFileSuffix() + ".doc";
 		document.body.appendChild(link);
 		link.click();
 		document.body.removeChild(link);
@@ -870,18 +1629,20 @@
 		let content = `
     <!DOCTYPE html>
     <html lang="${escapeHTML(getLocale())}">
-    <head><meta charset="UTF-8"><title>${t(28)}</title></head><body>`;
+    <head><meta charset="UTF-8"><title>${t(61)}</title></head><body>`;
 		content += `
-    <h2>${t(29, { title: document.getElementById("quizTitle").value })}</h2>`;
-		questions.forEach((q, i) => {
+    <h2>${t(62, { title: document.getElementById("quizTitle").value })}</h2>`;
+		quizView().forEach((item, i) => {
+			const { question, display } = item;
 			content += `
       <div>
-        <h4>${t(23, { n: i + 1 })}</h4>
-        <p>${escapeHTML(q.text)}</p>`;
-			q.answers.forEach((a, idx) => {
-				content += `<p style='margin-left:20px;'>${String.fromCharCode(65 + idx)}. ${escapeHTML(a)} ${q.correctAnswers[idx] ? t(30) : ""}</p>`;
+        <h4>${t(24, { n: i + 1 })}</h4>
+        <p>${escapeHTML(question.text)}</p>`;
+			display.forEach((canonical, position) => {
+				const correct = Array.isArray(question.correctAnswers) && question.correctAnswers[canonical] === true;
+				content += `<p style='margin-left:20px;'>${String.fromCharCode(65 + position)}. ${escapeHTML(question.answers[canonical])} ${correct ? t(63) : ""}</p>`;
 			});
-			if (q.explanation) content += `<p><strong>${t(31)}:</strong> ${escapeHTML(q.explanation)}</p>`;
+			if (question.explanation) content += `<p><strong>${t(64)}:</strong> ${escapeHTML(question.explanation)}</p>`;
 			content += `</div>`;
 		});
 		content += `</body></html>`;
@@ -889,45 +1650,32 @@
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
-		link.download = "answer_sheet.doc";
+		link.download = "answer_sheet" + variantFileSuffix() + ".doc";
 		document.body.appendChild(link);
 		link.click();
 		document.body.removeChild(link);
-	}
-	function shuffleQuestions() {
-		for (let i = questions.length - 1; i > 0; i--) {
-			const j = Math.floor(Math.random() * (i + 1));
-			[questions[i], questions[j]] = [questions[j], questions[i]];
-		}
-		renderQuestions();
-	}
-	function shuffleAnswers() {
-		questions.forEach((question) => {
-			const withIdx = question.answers.map((a, i) => ({
-				answer: a,
-				idx: i
-			}));
-			for (let i = withIdx.length - 1; i > 0; i--) {
-				const j = Math.floor(Math.random() * (i + 1));
-				[withIdx[i], withIdx[j]] = [withIdx[j], withIdx[i]];
-			}
-			const shuffledAnswers = withIdx.map((o) => o.answer);
-			const newCorrect = shuffledAnswers.map((a) => question.correctAnswers[withIdx.find((o) => o.answer === a).idx]);
-			question.answers = shuffledAnswers;
-			question.correctAnswers = newCorrect;
-		});
-		renderQuestions();
 	}
 	function clearQuiz() {
 		questions = [];
 		tags = {};
 		variants = {};
+		activeVariant = null;
+		trashOpen = false;
 		document.getElementById("quizTitle").value = "";
 		document.getElementById("teacherName").value = "";
 		document.getElementById("instructions").value = "";
 		document.getElementById("quizDate").value = "";
+		for (const id of [
+			"tagKey",
+			"tagValue",
+			"variantName"
+		]) {
+			const box = document.getElementById(id);
+			if (box) box.value = "";
+		}
+		renderTagsSection();
 		renderQuestions();
-		notify(t(35));
+		notify(t(68));
 	}
 	if (typeof window !== "undefined") Object.assign(window, {
 		addQuestion,
@@ -938,16 +1686,23 @@
 		importQuizData,
 		generateWordDocument,
 		printAnswerSheet,
-		shuffleQuestions,
-		shuffleAnswers,
 		clearQuiz,
 		handleFileImport,
 		closePreview,
 		removeQuestion,
+		restoreQuestion,
 		updateQuestionText,
 		updateAnswer,
 		updateCorrectAnswer,
-		updateExplanation
+		updateExplanation,
+		createVariant,
+		activateVariant,
+		activateLog,
+		deleteVariant,
+		reshuffleVariant,
+		toggleTrash,
+		addTag,
+		deleteTag
 	});
 	if (typeof document !== "undefined") {
 		const importBtn = document.getElementById("importBtn");
@@ -955,7 +1710,8 @@
 		initI18n();
 		mountLanguageSwitcher();
 		onLocaleChange(() => {
-			if (questions.length > 0) renderQuestions();
+			if (questions.length > 0 || Object.keys(variants).length > 0) renderQuestions();
+			renderTagsSection();
 		});
 	}
 })();</script>
