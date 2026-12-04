@@ -63,6 +63,9 @@
         #tagsCreateRow #addTagBtn:hover {background:#0056b3;}
         #tagsCreateRow #addTagBtn[disabled] {background:#bbb; cursor:default;}
         #variantsSection #createVariantBtn[disabled] {opacity:0.5; cursor:default;}
+        .document-group {align-items:center;}
+        .document-group .group-label {font-weight:600; color:#333;}
+        .document-group .doc-qualifier {font-size:12px; opacity:0.8; font-weight:400;}
         .modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);}
         .modal-content {background:#fff; padding:20px; margin:auto; width:80%; height:80%; overflow-y:auto; border-radius:8px;}
         .modal-content button {margin-top:10px;}
@@ -109,11 +112,11 @@
                             <div class="form-group" id="tagsGroup">
                                 <label data-i18n="10">Tags</label>
                                 <div class="variant-row" id="tagsCreateRow">
-                                    <label for="tagKey" data-i18n="48">Key</label>
-                                    <input id="tagKey" type="text" placeholder="tag key" data-i18n-placeholder="53">
-                                    <label for="tagValue" data-i18n="49">Value</label>
-                                    <input id="tagValue" type="text" placeholder="tag value" data-i18n-placeholder="54">
-                                    <button id="addTagBtn" data-i18n="20" onclick="addTag()">Add Tag</button>
+                                    <label for="tagKey" data-i18n="55">Key</label>
+                                    <input id="tagKey" type="text" placeholder="tag key" data-i18n-placeholder="60">
+                                    <label for="tagValue" data-i18n="56">Value</label>
+                                    <input id="tagValue" type="text" placeholder="tag value" data-i18n-placeholder="61">
+                                    <button id="addTagBtn" data-i18n="27" onclick="addTag()">Add Tag</button>
                                 </div>
                                 <p id="tagsError" class="kt-error" role="alert" hidden></p>
                                 <table id="tagsTable" class="variant-table tags-table" hidden></table>
@@ -121,26 +124,28 @@
                             <div id="questionsContainer"></div>
                             <div class="button-group">
                                 <button data-i18n="11" onclick="addQuestion()">Add New Question</button>
-                                <button id="trashToggleBtn" data-i18n="55" onclick="toggleTrash()">Trash</button>
+                                <button id="trashToggleBtn" data-i18n="62" onclick="toggleTrash()">Trash</button>
                                 <button data-i18n="14" onclick="previewQuiz()">Preview Quiz</button>
-                                <button class="btn-danger" data-i18n="21" onclick="clearQuiz()">Clear Quiz</button>
-                                <p id="propagateHint" class="variants-hint" data-i18n="32" hidden>New questions join every variant, at a random position in the ones that shuffle their order.</p>
+                                <button class="btn-danger" data-i18n="28" onclick="clearQuiz()">Clear Quiz</button>
+                                <p id="propagateHint" class="variants-hint" data-i18n="39" hidden>New questions join every variant, at a random position in the ones that shuffle their order.</p>
                             </div>
                             <div id="variantsSection" class="button-group">
-                                <p class="variants-hint" data-i18n="31">Variants are extra printed forms of the same quiz: each one picks its own question order and option order. The questions themselves live in the list above and are shared by all of them.</p>
+                                <p class="variants-hint" data-i18n="38">Variants are extra printed forms of the same quiz: each one picks its own question order and option order. The questions themselves live in the list above and are shared by all of them.</p>
                                 <div class="variant-row">
-                                    <label for="variantName" data-i18n="33">Variant name</label>
+                                    <label for="variantName" data-i18n="40">Variant name</label>
                                     <input id="variantName" type="text">
-                                    <label><input id="variantShuffleQuestions" type="checkbox" checked> <span data-i18n="35">Shuffle questions</span></label>
-                                    <label><input id="variantShuffleAnswers" type="checkbox"> <span data-i18n="36">Shuffle answers</span></label>
-                                    <button id="createVariantBtn" data-i18n="19" onclick="createVariant()">Create Variant</button>
+                                    <label><input id="variantShuffleQuestions" type="checkbox" checked> <span data-i18n="42">Shuffle questions</span></label>
+                                    <label><input id="variantShuffleAnswers" type="checkbox"> <span data-i18n="43">Shuffle answers</span></label>
+                                    <button id="createVariantBtn" data-i18n="26" onclick="createVariant()">Create Variant</button>
                                 </div>
                                 <p id="variantError" class="kt-error" role="alert" hidden></p>
                                 <table id="variantsTable" class="variant-table"></table>
                             </div>
-                            <div class="button-group">
-                                <button data-i18n="17" onclick="generateWordDocument()">Generate Word Document</button>
-                                <button data-i18n="18" onclick="printAnswerSheet()">Print Answer Sheet</button>
+                            <div class="button-group document-group">
+                                <span class="group-label" data-i18n="17">Generate</span>
+                                <button id="questionsDocBtn" onclick="generateWordDocument()"><span class="doc-label" data-i18n="18">Questions Doc</span> <span class="doc-qualifier" hidden></span></button>
+                                <button id="qaDocBtn" onclick="printAnswerSheet()"><span class="doc-label" data-i18n="20">Q&amp;A Doc</span> <span class="doc-qualifier" hidden></span></button>
+                                <button id="answerGridBtn" onclick="generateAnswerGrid()"><span class="doc-label" data-i18n="22">Answer Grid</span> <span class="doc-qualifier" hidden></span></button>
                             </div>
                             <div class="button-group">
                                 <button data-i18n="12" onclick="saveProgress()">Save Progress</button>
@@ -152,9 +157,9 @@
                         <input id="importFileInput" onchange="handleFileImport(event)" style="display:none;" type="file">
                         <div id="previewModal" class="modal">
                             <div class="modal-content">
-                                <h2 data-i18n="23">Quiz Preview</h2>
+                                <h2 data-i18n="30">Quiz Preview</h2>
                                 <div id="previewContent"></div>
-                                <button data-i18n="22" onclick="closePreview()">Close</button>
+                                <button data-i18n="29" onclick="closePreview()">Close</button>
                             </div>
                         </div>
                     </div>
@@ -164,7 +169,7 @@
         <footer class="app-footer">
             <div class="app-footer-links">
                 <a href="https://github.com/quizinfra/quizinfra">GitHub</a>
-                <a href="https://github.com/quizinfra/quizinfra/issues/new" data-i18n="74">Feedback</a>
+                <a href="https://github.com/quizinfra/quizinfra/issues/new" data-i18n="81">Feedback</a>
             </div>
             <div class="lang-switcher" id="langSwitcher"></div>
         </footer>
@@ -542,8 +547,15 @@
 			"Preview Quiz",
 			"Export Quiz Data",
 			"Import Quiz Data",
-			"Generate Word Document",
-			"Print Answer Sheet",
+			"Generate",
+			"Questions Doc",
+			"Word-compatible document of the questions only, in the order they are presented",
+			"Q&A Doc",
+			"Word-compatible document of the questions with their correct answers marked",
+			"Answer Grid",
+			"CSV answer key for every variant at once: one column per option, 1 marks the correct one",
+			"for Variant {{variant}}",
+			"for all Variants",
 			"Create Variant",
 			"Add Tag",
 			"Clear Quiz",
@@ -619,8 +631,15 @@
 			"Vista previa del examen",
 			"Exportar datos del examen",
 			"Importar datos del examen",
-			"Generar documento de Word",
-			"Imprimir hoja de respuestas",
+			"Generar",
+			"Doc. de preguntas",
+			"Documento compatible con Word solo con las preguntas, en el orden en que se presentan",
+			"Doc. de P&R",
+			"Documento compatible con Word con las preguntas y sus respuestas correctas marcadas",
+			"Cuadrícula de respuestas",
+			"Clave de respuestas en CSV para todas las variantes a la vez: una columna por opción, 1 marca la correcta",
+			"para la variante {{variant}}",
+			"para todas las variantes",
 			"Crear variante",
 			"Añadir etiqueta",
 			"Vaciar examen",
@@ -696,8 +715,15 @@
 			"Aperçu du quiz",
 			"Exporter les données du quiz",
 			"Importer les données du quiz",
-			"Générer un document Word",
-			"Imprimer la grille de réponses",
+			"Générer",
+			"Doc. Questions",
+			"Document compatible Word contenant uniquement les questions, dans l'ordre où elles sont présentées",
+			"Doc. Q&R",
+			"Document compatible Word contenant les questions et leurs réponses correctes",
+			"Grille de réponses",
+			"Corrigé en CSV pour toutes les variantes à la fois : une colonne par option, 1 indique la bonne réponse",
+			"pour la variante {{variant}}",
+			"pour toutes les variantes",
 			"Créer une variante",
 			"Ajouter une étiquette",
 			"Effacer le quiz",
@@ -1109,14 +1135,14 @@
 	function findQuestion(id) {
 		return questions.find((q) => q.id === id);
 	}
-	function quizView() {
-		if (activeVariant === null) return liveQuestions().map((question) => ({
+	function logView() {
+		return liveQuestions().map((question) => ({
 			record: {},
 			question,
 			display: Array.from({ length: answerCount(question) }, (_, i) => i)
 		}));
-		const records = variantRecords(activeVariant);
-		if (!Array.isArray(records)) return [];
+	}
+	function viewFromRecords(records) {
 		const view = [];
 		for (const record of records) {
 			const question = Number.isInteger(record.id) ? findQuestion(record.id) : void 0;
@@ -1129,8 +1155,16 @@
 		}
 		return view;
 	}
+	function quizView() {
+		if (activeVariant === null) return logView();
+		const records = variantRecords(activeVariant);
+		return Array.isArray(records) ? viewFromRecords(records) : [];
+	}
+	function fileSlug(name) {
+		return String(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+	}
 	function variantFileSuffix() {
-		return activeVariant === null ? "" : "_" + String(activeVariant).toLowerCase().replace(/[^a-z0-9]+/gi, "_");
+		return activeVariant === null ? "" : "_" + fileSlug(activeVariant);
 	}
 	function getQuizData() {
 		return buildQuizPayload(document.getElementById("quizTitle"), document.getElementById("teacherName"), document.getElementById("instructions"), document.getElementById("quizDate"), questions, tags, variants);
@@ -1160,7 +1194,7 @@
 		const forms = Object.keys(variants).length;
 		activeVariant = null;
 		trashOpen = false;
-		if (forms > 0) notify(t(69, {
+		if (forms > 0) notify(t(76, {
 			n: questions.length,
 			count: forms
 		}));
@@ -1214,26 +1248,26 @@
 	function cardHeadingHTML(question, position) {
 		return `
     <h4>
-      <span class="question-heading-text">${t(24, { n: position })}</span>
-      <span class="question-id-badge" title="${escapeHTML(t(30))}">#${escapeHTML(question.id)}</span>
+      <span class="question-heading-text">${t(31, { n: position })}</span>
+      <span class="question-id-badge" title="${escapeHTML(t(37))}">#${escapeHTML(question.id)}</span>
     </h4>`;
 	}
 	function questionCard(item, position) {
 		const { question, display } = item;
 		const idArg = handlerArg(question.id);
 		const inVariant = activeVariant !== null;
-		const removeButton = "<button class=\"btn-danger\" title=\"" + escapeHTML(inVariant ? t(29) : t(28)) + "\" onclick=\"removeQuestion(" + idArg + ")\">" + t(27) + "</button>";
-		const sharedHint = inVariant ? t(46) : null;
+		const removeButton = "<button class=\"btn-danger\" title=\"" + escapeHTML(inVariant ? t(36) : t(35)) + "\" onclick=\"removeQuestion(" + idArg + ")\">" + t(34) + "</button>";
+		const sharedHint = inVariant ? t(53) : null;
 		return `
     <div class="question">
       ${cardHeadingHTML(question, position)}
       <div>
-        <label>${t(25)}</label>
+        <label>${t(32)}</label>
         <input type="text" value="${escapeHTML(question.text)}" oninput="updateQuestionText(${idArg}, this.value)">
       </div>
       ${Array.from({ length: display.length }, (_, position2) => optionRowHTML(question, display, position2, idArg, sharedHint)).join("")}
       <div>
-        <label>${t(26)}</label>
+        <label>${t(33)}</label>
         <textarea oninput="updateExplanation(${idArg}, this.value)">${escapeHTML(question.explanation ?? "")}</textarea>
       </div>
       ${removeButton}
@@ -1241,13 +1275,13 @@
 	}
 	function trashCard(question, position) {
 		const idArg = handlerArg(question.id);
-		const options = question.answers.map((answer, index) => `<p class="trash-option">${String.fromCharCode(65 + index)}. ${escapeHTML(answer)}${question.correctAnswers?.[index] === true ? " " + t(63) : ""}</p>`).join("");
+		const options = question.answers.map((answer, index) => `<p class="trash-option">${String.fromCharCode(65 + index)}. ${escapeHTML(answer)}${question.correctAnswers?.[index] === true ? " " + t(70) : ""}</p>`).join("");
 		return `
     <div class="trash-card">
       ${cardHeadingHTML(question, position)}
       <p>${escapeHTML(question.text)}</p>
       ${options}
-      <button onclick="restoreQuestion(${idArg})">${t(59)}</button>
+      <button onclick="restoreQuestion(${idArg})">${t(66)}</button>
     </div>`;
 	}
 	function renderTrashSection(container) {
@@ -1255,16 +1289,16 @@
 		const section = document.createElement("div");
 		section.className = "trash-section";
 		section.innerHTML = `
-    <h4 class="trash-heading">${t(57, { count: dead.length })}</h4>
-    ${dead.length === 0 ? `<p class="trash-empty">${t(58)}</p>` : dead.map((question, index) => trashCard(question, index + 1)).join("")}`;
+    <h4 class="trash-heading">${t(64, { count: dead.length })}</h4>
+    ${dead.length === 0 ? `<p class="trash-empty">${t(65)}</p>` : dead.map((question, index) => trashCard(question, index + 1)).join("")}`;
 		container.appendChild(section);
 	}
 	function logRowHTML() {
 		const active = activeVariant === null;
-		const na = `<td class="variant-na">${escapeHTML(t(40))}</td>`;
+		const na = `<td class="variant-na">${escapeHTML(t(47))}</td>`;
 		return `
     <tr${active ? " class=\"variant-active\"" : ""}>
-      <td><button class="variant-name-link" onclick="activateLog()">${t(39)}</button></td>
+      <td><button class="variant-name-link" onclick="activateLog()">${t(46)}</button></td>
       ${na}
       ${na}
       ${na}
@@ -1277,8 +1311,8 @@
 		tableId: "variantsTable",
 		errorId: "variantError",
 		existingKeys: () => Object.keys(variants),
-		duplicateMessage: (name) => t(47, {
-			kind: t(34),
+		duplicateMessage: (name) => t(54, {
+			kind: t(41),
 			name
 		}),
 		isKeyUsable: () => true,
@@ -1314,8 +1348,8 @@
 				cells: "",
 				actions: ""
 			};
-			const setting = (on) => `<input type="checkbox" ${on ? "checked" : ""} disabled title="${escapeHTML(t(45))}">`;
-			const reshuffleHint = escapeHTML(t(42));
+			const setting = (on) => `<input type="checkbox" ${on ? "checked" : ""} disabled title="${escapeHTML(t(52))}">`;
+			const reshuffleHint = escapeHTML(t(49));
 			const nameArg = handlerArg(row.name);
 			const reshuffle = `<button class="variant-icon-btn variant-reshuffle-btn" title="${reshuffleHint}" aria-label="${reshuffleHint}"${canReshuffle(row.name) ? "" : " disabled"} onclick="reshuffleVariant(${nameArg})">${RESHUFFLE_GLYPH}</button>`;
 			return {
@@ -1328,11 +1362,11 @@
 		columnHeadings() {
 			return {
 				columns: [
-					t(37),
-					t(35),
-					t(36)
+					t(44),
+					t(42),
+					t(43)
 				],
-				actions: t(38)
+				actions: t(45)
 			};
 		},
 		renderHeadRow: logRowHTML,
@@ -1344,14 +1378,14 @@
 			renderQuestions();
 			return true;
 		},
-		deleteTooltip: () => t(44),
+		deleteTooltip: () => t(51),
 		hideTable: () => questions.length === 0 && Object.keys(variants).length === 0
 	});
 	function renderTrashToggle() {
 		const toggle = document.getElementById("trashToggleBtn");
 		if (toggle === null) return;
 		const dead = deadQuestions().length;
-		toggle.textContent = dead > 0 ? t(56, { count: dead }) : t(55);
+		toggle.textContent = dead > 0 ? t(63, { count: dead }) : t(62);
 		toggle.setAttribute("aria-pressed", trashOpen ? "true" : "false");
 	}
 	function renderPropagateHint() {
@@ -1381,8 +1415,8 @@
 		tableId: "tagsTable",
 		errorId: "tagsError",
 		existingKeys: () => Object.keys(tags),
-		duplicateMessage: (key) => t(47, {
-			kind: t(51),
+		duplicateMessage: (key) => t(54, {
+			kind: t(58),
 			name: key
 		}),
 		isKeyUsable: (key) => key.trim() !== "",
@@ -1415,8 +1449,8 @@
 		},
 		columnHeadings() {
 			return {
-				columns: [t(48), t(49)],
-				actions: t(50)
+				columns: [t(55), t(56)],
+				actions: t(57)
 			};
 		},
 		onDelete(key) {
@@ -1424,7 +1458,7 @@
 			tags = Object.fromEntries(Object.keys(tags).filter((existing) => existing !== key).map((existing) => [existing, tags[existing]]));
 			return true;
 		},
-		deleteTooltip: () => t(52),
+		deleteTooltip: () => t(59),
 		deleteGlyph: "❌",
 		hideTable: () => Object.keys(tags).length === 0
 	});
@@ -1445,6 +1479,26 @@
 		renderTrashToggle();
 		renderPropagateHint();
 		renderVariantsSection();
+		renderDocumentRow();
+	}
+	function renderDocumentButton(id, name, tooltip, qualifier) {
+		const element = document.getElementById(id);
+		if (element === null) return;
+		const label = element.querySelector(".doc-label");
+		if (label !== null) label.textContent = name;
+		const qualifierEl = element.querySelector(".doc-qualifier");
+		if (qualifierEl !== null) {
+			qualifierEl.innerHTML = qualifier;
+			qualifierEl.hidden = qualifier === "";
+		}
+		element.setAttribute("title", tooltip);
+	}
+	function renderDocumentRow() {
+		const perForm = activeVariant === null ? "" : t(24, { variant: String(activeVariant) });
+		const allForms = Object.keys(variants).length > 0 ? t(25) : "";
+		renderDocumentButton("questionsDocBtn", t(18), t(19), perForm);
+		renderDocumentButton("qaDocBtn", t(20), t(21), perForm);
+		renderDocumentButton("answerGridBtn", t(22), t(23), allForms);
 	}
 	function createVariant() {
 		if (!variantTable.createItem()) return false;
@@ -1474,7 +1528,7 @@
 		const questionShuffled = !presentsInLogOrder(records);
 		const answerShuffled = answersShuffledInVariant(name);
 		if (!questionShuffled && !answerShuffled) return;
-		if (!confirmDiscard(t(43, { variant: name }))) return;
+		if (!confirmDiscard(t(50, { variant: name }))) return;
 		let next = records;
 		if (answerShuffled) next = next.map((record) => {
 			const question = Number.isInteger(record.id) ? findQuestion(record.id) : void 0;
@@ -1488,7 +1542,7 @@
 		});
 		if (questionShuffled) next = fisherYates([...next]);
 		replaceVariant(name, next);
-		notify(t(41, { variant: name }));
+		notify(t(48, { variant: name }));
 		renderQuestions();
 	}
 	function updateQuestionText(id, value) {
@@ -1514,13 +1568,13 @@
 	function saveProgress() {
 		const quizData = getQuizData();
 		localStorage.setItem("quizData", serializeQuiz(quizData));
-		notify(t(65));
+		notify(t(72));
 	}
 	function importErrorMessage(err) {
-		if (err instanceof UnsupportedSchemaVersionError) return t(73, { version: err.version });
-		if (err instanceof QuizImportError) return `${t(72)} ${err.message}`;
+		if (err instanceof UnsupportedSchemaVersionError) return t(80, { version: err.version });
+		if (err instanceof QuizImportError) return `${t(79)} ${err.message}`;
 		console.error(err);
-		return t(72);
+		return t(79);
 	}
 	function applyImportedQuiz(text, successMsg) {
 		try {
@@ -1536,8 +1590,8 @@
 	}
 	function loadProgress() {
 		const saved = localStorage.getItem("quizData");
-		if (saved) applyImportedQuiz(saved, t(66));
-		else notify(t(67));
+		if (saved) applyImportedQuiz(saved, t(73));
+		else notify(t(74));
 	}
 	function previewQuiz() {
 		const previewContent = document.getElementById("previewContent");
@@ -1545,11 +1599,11 @@
     <h3>${escapeHTML(document.getElementById("quizTitle").value)}</h3>
     <p><strong>${t(4)}:</strong> ${escapeHTML(document.getElementById("teacherName").value)}</p>
     <p><strong>${t(8)}:</strong> ${escapeHTML(document.getElementById("quizDate").value)}</p>
-    ${activeVariant === null ? "" : `<p><strong>${t(37)}:</strong> ${escapeHTML(activeVariant)}</p>`}
+    ${activeVariant === null ? "" : `<p><strong>${t(44)}:</strong> ${escapeHTML(activeVariant)}</p>`}
     <p>${escapeHTML(document.getElementById("instructions").value)}</p>
     ${quizView().map((item, i) => `
       <div>
-        <h4>${t(24, { n: i + 1 })}</h4>
+        <h4>${t(31, { n: i + 1 })}</h4>
         <p>${escapeHTML(item.question.text)}</p>
         ${item.display.map((canonical, j) => `<p style='margin-left:20px;'>${String.fromCharCode(65 + j)}. ${escapeHTML(item.question.answers[canonical])}</p>`).join("")}
       </div>`).join("")}
@@ -1577,17 +1631,17 @@
 	function handleFileImport(event) {
 		const file = event.target.files[0];
 		if (!file) {
-			notify(t(70));
+			notify(t(77));
 			return Promise.resolve(false);
 		}
 		const reader = new FileReader();
 		const settled = new Promise((resolve) => {
 			reader.onload = (e) => {
-				resolve(applyImportedQuiz(e.target.result, t(71)));
+				resolve(applyImportedQuiz(e.target.result, t(78)));
 				event.target.value = "";
 			};
 			reader.onerror = () => {
-				notify(t(72));
+				notify(t(79));
 				event.target.value = "";
 				resolve(false);
 			};
@@ -1599,7 +1653,7 @@
 		let docContent = `
     <!DOCTYPE html>
     <html lang="${escapeHTML(getLocale())}">
-    <head><meta charset="UTF-8"><title>${t(60)}</title></head><body>`;
+    <head><meta charset="UTF-8"><title>${t(67)}</title></head><body>`;
 		docContent += `
     <h2>${escapeHTML(document.getElementById("quizTitle").value)}</h2>
     <p><strong>${t(4)}:</strong> ${escapeHTML(document.getElementById("teacherName").value)}</p>
@@ -1608,7 +1662,7 @@
 		quizView().forEach((item, i) => {
 			docContent += `
       <div>
-        <h4>${t(24, { n: i + 1 })}</h4>
+        <h4>${t(31, { n: i + 1 })}</h4>
         <p>${escapeHTML(item.question.text)}</p>`;
 			item.display.forEach((canonical, position) => {
 				docContent += `<p style='margin-left:20px;'>${String.fromCharCode(65 + position)}. ${escapeHTML(item.question.answers[canonical])}</p>`;
@@ -1629,20 +1683,20 @@
 		let content = `
     <!DOCTYPE html>
     <html lang="${escapeHTML(getLocale())}">
-    <head><meta charset="UTF-8"><title>${t(61)}</title></head><body>`;
+    <head><meta charset="UTF-8"><title>${t(68)}</title></head><body>`;
 		content += `
-    <h2>${t(62, { title: document.getElementById("quizTitle").value })}</h2>`;
+    <h2>${t(69, { title: document.getElementById("quizTitle").value })}</h2>`;
 		quizView().forEach((item, i) => {
 			const { question, display } = item;
 			content += `
       <div>
-        <h4>${t(24, { n: i + 1 })}</h4>
+        <h4>${t(31, { n: i + 1 })}</h4>
         <p>${escapeHTML(question.text)}</p>`;
 			display.forEach((canonical, position) => {
 				const correct = Array.isArray(question.correctAnswers) && question.correctAnswers[canonical] === true;
-				content += `<p style='margin-left:20px;'>${String.fromCharCode(65 + position)}. ${escapeHTML(question.answers[canonical])} ${correct ? t(63) : ""}</p>`;
+				content += `<p style='margin-left:20px;'>${String.fromCharCode(65 + position)}. ${escapeHTML(question.answers[canonical])} ${correct ? t(70) : ""}</p>`;
 			});
-			if (question.explanation) content += `<p><strong>${t(64)}:</strong> ${escapeHTML(question.explanation)}</p>`;
+			if (question.explanation) content += `<p><strong>${t(71)}:</strong> ${escapeHTML(question.explanation)}</p>`;
 			content += `</div>`;
 		});
 		content += `</body></html>`;
@@ -1654,6 +1708,63 @@
 		document.body.appendChild(link);
 		link.click();
 		document.body.removeChild(link);
+	}
+	function escapeCSV(value) {
+		const str = String(value);
+		return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, "\"\"")}"` : str;
+	}
+	function buildAnswerGridCsv(names) {
+		const forms = Array.isArray(names) && names.length > 0 ? names : [null];
+		const numbers = [];
+		const letters = [];
+		const rows = [];
+		let width = 0;
+		for (const name of forms) {
+			let view;
+			if (name === null) view = logView();
+			else {
+				const records = variantRecords(name);
+				view = Array.isArray(records) ? viewFromRecords(records) : [];
+			}
+			const cells = [];
+			view.forEach((item, position) => {
+				const key = Array.isArray(item.question.correctAnswers) ? item.question.correctAnswers : [];
+				item.display.forEach((canonical, letter) => {
+					if (numbers[cells.length] === void 0) numbers[cells.length] = position + 1;
+					if (letters[cells.length] === void 0) letters[cells.length] = String.fromCharCode(65 + letter);
+					cells.push(key[canonical] === true ? "1" : "0");
+				});
+			});
+			width = Math.max(width, cells.length);
+			rows.push({
+				name: name === null ? t(46) : name,
+				cells
+			});
+		}
+		const line = (cells) => cells.map(escapeCSV).join(",");
+		const pad = (cells) => {
+			const filled = cells.slice();
+			while (filled.length < width) filled.push("");
+			return filled;
+		};
+		const column = (values) => Array.from({ length: width }, (_, c) => values[c] === void 0 ? "" : values[c]);
+		return [
+			line([t(44), ...column(numbers)]),
+			line(["", ...column(letters)]),
+			...rows.map((row) => line([row.name, ...pad(row.cells)]))
+		].join("\n");
+	}
+	function generateAnswerGrid() {
+		const csv = buildAnswerGridCsv(Object.keys(variants));
+		const blob = new Blob([csv], { type: "text/csv" });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = (fileSlug(document.getElementById("quizTitle").value) || "quiz") + "_answers.csv";
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		URL.revokeObjectURL(url);
 	}
 	function clearQuiz() {
 		questions = [];
@@ -1675,7 +1786,7 @@
 		}
 		renderTagsSection();
 		renderQuestions();
-		notify(t(68));
+		notify(t(75));
 	}
 	if (typeof window !== "undefined") Object.assign(window, {
 		addQuestion,
@@ -1686,6 +1797,7 @@
 		importQuizData,
 		generateWordDocument,
 		printAnswerSheet,
+		generateAnswerGrid,
 		clearQuiz,
 		handleFileImport,
 		closePreview,
@@ -1709,9 +1821,11 @@
 		if (importBtn) importBtn.addEventListener("click", importQuizData);
 		initI18n();
 		mountLanguageSwitcher();
+		renderDocumentRow();
 		onLocaleChange(() => {
 			if (questions.length > 0 || Object.keys(variants).length > 0) renderQuestions();
 			renderTagsSection();
+			renderDocumentRow();
 		});
 	}
 })();</script>

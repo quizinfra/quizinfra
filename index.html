@@ -100,6 +100,17 @@
         #tagsCreateRow #addTagBtn[disabled] {background:#bbb; cursor:default;}
         #variantsSection #createVariantBtn[disabled] {opacity:0.5; cursor:default;}
 
+        /* The document row: one verb shared by three artifacts, so the label
+           states it once and the buttons carry only the noun. */
+        .document-group {align-items:center;}
+        .document-group .group-label {font-weight:600; color:#333;}
+        /* Which form an artifact covers is secondary information, so it reads
+           smaller and muted beside the artifact name rather than competing
+           with it (the space in the markup keeps the two apart for the
+           accessible name). Make this display:block to hang it under the
+           artifact name instead. */
+        .document-group .doc-qualifier {font-size:12px; opacity:0.8; font-weight:400;}
+
         .modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background-color:rgba(0,0,0,0.5);}
         .modal-content {background:#fff; padding:20px; margin:auto; width:80%; height:80%; overflow-y:auto; border-radius:8px;}
         .modal-content button {margin-top:10px;}
@@ -182,9 +193,18 @@
                                 <p id="variantError" class="kt-error" role="alert" hidden></p>
                                 <table id="variantsTable" class="variant-table"></table>
                             </div>
-                            <div class="button-group">
-                                <button data-i18n="actions.generate_word_document" onclick="generateWordDocument()">Generate Word Document</button>
-                                <button data-i18n="actions.print_answer_sheet" onclick="printAnswerSheet()">Print Answer Sheet</button>
+                            <div class="button-group document-group">
+                                <!-- One verb for the whole row; each button then names the
+                                     artifact. The artifact names are static markup (they
+                                     carry data-i18n for applyLanguage); the qualifier that
+                                     follows each one says which printed form that artifact
+                                     covers and is runtime text, so renderDocumentRow()
+                                     writes it and it carries no data-i18n (the build can
+                                     only index attributes it can see at build time). -->
+                                <span class="group-label" data-i18n="actions.generate">Generate</span>
+                                <button id="questionsDocBtn" onclick="generateWordDocument()"><span class="doc-label" data-i18n="actions.questions_doc">Questions Doc</span> <span class="doc-qualifier" hidden></span></button>
+                                <button id="qaDocBtn" onclick="printAnswerSheet()"><span class="doc-label" data-i18n="actions.qa_doc">Q&amp;A Doc</span> <span class="doc-qualifier" hidden></span></button>
+                                <button id="answerGridBtn" onclick="generateAnswerGrid()"><span class="doc-label" data-i18n="actions.answer_grid">Answer Grid</span> <span class="doc-qualifier" hidden></span></button>
                             </div>
                             <div class="button-group">
                                 <button data-i18n="actions.save_progress" onclick="saveProgress()">Save Progress</button>

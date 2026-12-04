@@ -313,23 +313,22 @@ function findQuestion(id) {
   return questions.find(q => q.id === id);
 }
 
+/** The log view: every live question in log order, options canonical. */
+function logView() {
+  return liveQuestions().map(question => ({
+    record: {},
+    question,
+    display: Array.from({ length: answerCount(question) }, (_, i) => i),
+  }));
+}
+
 /**
- * The view the editor and the document generators present: an array of
- * {record, question, display} (display = option display order,
- * canonical for the log view). A hand-written entry may still reference
- * an id the log does not contain (the schema allows it); the record
- * renders nothing and is left alone.
+ * One printed form's view: its records in registry order, each with its
+ * options in that form's own order. A hand-written entry may still
+ * reference an id the log does not contain (the schema allows it); the
+ * record renders nothing and is left alone.
  */
-function quizView() {
-  if (activeVariant === null) {
-    return liveQuestions().map(question => ({
-      record: {},
-      question,
-      display: Array.from({ length: answerCount(question) }, (_, i) => i),
-    }));
-  }
-  const records = variantRecords(activeVariant);
-  if (!Array.isArray(records)) return [];
+function viewFromRecords(records) {
   const view = [];
   for (const record of records) {
     const question = Number.isInteger(record.id) ? findQuestion(record.id) : undefined;
@@ -342,13 +341,35 @@ function quizView() {
   return view;
 }
 
+/**
+ * The view the editor and the document generators present: an array of
+ * {record, question, display} (display = option display order,
+ * canonical for the log view).
+ */
+function quizView() {
+  if (activeVariant === null) return logView();
+  const records = variantRecords(activeVariant);
+  return Array.isArray(records) ? viewFromRecords(records) : [];
+}
+
+/**
+ * Lowercase filename fragment: every character a filesystem or a
+ * download manager may dislike collapses into a single underscore, and
+ * the edges are trimmed so a name like " My Quiz " cannot produce a
+ * file that starts or ends with separators.
+ */
+function fileSlug(name) {
+  return String(name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
 /** Download-name suffix for the active variant, so printing B before A
  * cannot hand out mislabelled files. Only the *printed* artifacts are
  * per-variant; an export is always the whole document. */
 function variantFileSuffix() {
-  return activeVariant === null
-    ? ""
-    : "_" + String(activeVariant).toLowerCase().replace(/[^a-z0-9]+/gi, "_");
+  return activeVariant === null ? "" : "_" + fileSlug(activeVariant);
 }
 
 
@@ -934,6 +955,67 @@ export function renderQuestions() {
   renderTrashToggle();
   renderPropagateHint();
   renderVariantsSection();
+  renderDocumentRow();
+}
+
+/**
+ * Write one document-row button: the artifact's name, the tooltip that says
+ * what shape the artifact has, and the qualifier naming the form it covers.
+ *
+ * Every label arrives already translated, because a key name carried in data
+ * would never be rewritten to its index by the build (only literal t("key")
+ * call sites are), and the artifact must contain no key-name string at all.
+ */
+function renderDocumentButton(id, name, tooltip, qualifier) {
+  const element = document.getElementById(id);
+  if (element === null) return;
+  const label = element.querySelector(".doc-label");
+  if (label !== null) label.textContent = name;
+  const qualifierEl = element.querySelector(".doc-qualifier");
+  if (qualifierEl !== null) {
+    // The qualifier goes in as HTML because t() has already escaped the
+    // variant name into it: the name is teacher data, not a translation.
+    qualifierEl.innerHTML = qualifier;
+    qualifierEl.hidden = qualifier === "";
+  }
+  element.setAttribute("title", tooltip);
+}
+
+/**
+ * Label the document row for the view the teacher is looking at, so the
+ * button that prints form B says so. The shared "Generate" verb and the
+ * artifact names are static markup carrying data-i18n for applyLanguage();
+ * only the qualifier after each name is written here.
+ *
+ * It is runtime text, so — like the question forms — this row re-renders
+ * itself on a locale change instead of carrying a data-i18n attribute the
+ * build could never have indexed. The qualifier is hidden when there is
+ * nothing to say: the main view needs no "for Variant" clause, and a quiz
+ * with no variants is not "for all" of them.
+ */
+function renderDocumentRow() {
+  const perForm = activeVariant === null
+    ? ""
+    : t("actions.for_variant", { variant: String(activeVariant) });
+  const allForms = Object.keys(variants).length > 0 ? t("actions.for_all_variants") : "";
+  renderDocumentButton(
+    "questionsDocBtn",
+    t("actions.questions_doc"),
+    t("actions.questions_doc_tooltip"),
+    perForm
+  );
+  renderDocumentButton(
+    "qaDocBtn",
+    t("actions.qa_doc"),
+    t("actions.qa_doc_tooltip"),
+    perForm
+  );
+  renderDocumentButton(
+    "answerGridBtn",
+    t("actions.answer_grid"),
+    t("actions.answer_grid_tooltip"),
+    allForms
+  );
 }
 
 /**
@@ -1241,6 +1323,99 @@ export function printAnswerSheet() {
   document.body.removeChild(link);
 }
 
+/** Quote a CSV field when it holds a delimiter, a quote or a newline. */
+function escapeCSV(value) {
+  const str = String(value);
+  return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+}
+
+/**
+ * The answer key of every printed form, as CSV text.
+ *
+ * Each option gets a column, so a question with four options spans four.
+ * The first row carries the question's position in the form, the second
+ * the presentation letter, and every later row is one form: 1 under the
+ * letter that is correct there, 0 under every other one. The variant
+ * names fill the first column.
+ *
+ * The forms can be compared column for column because the registry's
+ * invariant puts every live question in every form. A form that still
+ * comes out narrower (a hand-written record that dangles) is padded with
+ * empty cells rather than shuffling the columns next to it.
+ *
+ * An empty `names` means the quiz has no forms yet; the grid then falls
+ * back to the log view, so a quiz that never got a variant is still
+ * gradeable from this file.
+ */
+export function buildAnswerGridCsv(names) {
+  const forms = Array.isArray(names) && names.length > 0 ? names : [null];
+  // Column c of the grid (0-based, after the name column) is owned by the
+  // first form that reaches it; later forms line up beside it.
+  const numbers = [];
+  const letters = [];
+  const rows = [];
+  let width = 0;
+
+  for (const name of forms) {
+    let view;
+    if (name === null) {
+      view = logView();
+    } else {
+      const records = variantRecords(name);
+      view = Array.isArray(records) ? viewFromRecords(records) : [];
+    }
+    const cells = [];
+    view.forEach((item, position) => {
+      const key = Array.isArray(item.question.correctAnswers)
+        ? item.question.correctAnswers
+        : [];
+      item.display.forEach((canonical, letter) => {
+        if (numbers[cells.length] === undefined) numbers[cells.length] = position + 1;
+        if (letters[cells.length] === undefined) {
+          letters[cells.length] = String.fromCharCode(65 + letter);
+        }
+        cells.push(key[canonical] === true ? "1" : "0");
+      });
+    });
+    width = Math.max(width, cells.length);
+    rows.push({ name: name === null ? t("variants.log_name") : name, cells });
+  }
+
+  const line = cells => cells.map(escapeCSV).join(",");
+  const pad = cells => {
+    const filled = cells.slice();
+    while (filled.length < width) filled.push("");
+    return filled;
+  };
+  const column = values => Array.from({ length: width }, (_, c) => (values[c] === undefined ? "" : values[c]));
+
+  return [
+    line([t("variants.col_variant"), ...column(numbers)]),
+    line(["", ...column(letters)]),
+    ...rows.map(row => line([row.name, ...pad(row.cells)])),
+  ].join("\n");
+}
+
+/**
+ * Download the whole quiz's answer key as `<quiz_name>_answers.csv`.
+ * Like an export, and unlike the two printed documents, this is always
+ * the whole document: every variant is in the file whatever form the
+ * editor is showing, so the active view can never mislabel it.
+ */
+export function generateAnswerGrid() {
+  const csv = buildAnswerGridCsv(Object.keys(variants));
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = (fileSlug(document.getElementById("quizTitle").value) || "quiz") + "_answers.csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  // Revoke the object URL to free memory.
+  URL.revokeObjectURL(url);
+}
+
 export function clearQuiz() {
   questions = [];
   tags = {};
@@ -1273,6 +1448,7 @@ if (typeof window !== 'undefined') {
     importQuizData,
     generateWordDocument,
     printAnswerSheet,
+    generateAnswerGrid,
     clearQuiz,
     handleFileImport,
     closePreview,
@@ -1310,6 +1486,11 @@ if (typeof document !== 'undefined') {
   // Language switcher (persists the user's choice for next load).
   mountLanguageSwitcher();
 
+  // The document row's qualifiers depend on the registry and the view on
+  // screen, so they are written at runtime even before there is anything
+  // to print (the tooltips are runtime text too).
+  renderDocumentRow();
+
   // Question forms and the registry table are rendered at runtime from
   // t() output, so they carry no data-i18n hooks for applyLanguage() to
   // update. Re-render them from the fresh locale when the user switches
@@ -1324,5 +1505,8 @@ if (typeof document !== 'undefined') {
     // the ground truth and a half-typed create row simply re-renders its
     // (untranslated) pending text, which the teacher can retype.
     renderTagsSection();
+    // Same for the document row, which has runtime text whether or not the
+    // quiz has any questions or forms yet.
+    renderDocumentRow();
   });
 }
