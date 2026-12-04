@@ -523,6 +523,19 @@ function appendHTML(container, html) {
 }
 
 /**
+ * Size a textarea to its content: height is reset to "auto" first so
+ * the box also shrinks when lines are deleted, then set to the full
+ * scroll height. Width is never touched: the layout keeps the box
+ * horizontally fixed and long text wraps instead of scrolling sideways.
+ * The CSS min-height keeps an empty (or unmeasurable, e.g. detached in
+ * tests) box input-sized.
+ */
+function autoGrow(el) {
+  el.style.height = "auto";
+  el.style.height = el.scrollHeight + "px";
+}
+
+/**
  * One option row, editable in every view. The handler always carries
  * the *canonical* option index rather than the row's position, so an
  * edit lands on the option the teacher is looking at however the
@@ -544,7 +557,7 @@ function optionRowHTML(question, display, position, idArg, sharedHint) {
   return `
     <div class="answer-row">
       <label${title}>${letter}</label>
-      <input type="text" value="${value}" oninput="updateAnswer(${idArg}, ${canonical}, this.value)">
+      <textarea rows="1" class="field-input" oninput="updateAnswer(${idArg}, ${canonical}, this.value)">${value}</textarea>
       <input type="checkbox" ${checked} onchange="updateCorrectAnswer(${idArg}, ${canonical}, this.checked)">
     </div>`;
 }
@@ -590,19 +603,20 @@ function questionCard(item, position) {
   // Saying "this row is not what it looks like" is only useful where it
   // is untrue: in the log view the letter *is* the stored slot.
   const sharedHint = inVariant ? t("variants.shared_field_hint") : null;
+  const fieldId = "question-" + question.id;
   return `
     <div class="question">
       ${cardHeadingHTML(question, position)}
-      <div>
-        <label>${t("question.text_label")}</label>
-        <input type="text" value="${escapeHTML(question.text)}" oninput="updateQuestionText(${idArg}, this.value)">
+      <div class="question-field">
+        <label for="${fieldId}-text">${t("question.text_label")}</label>
+        <textarea id="${fieldId}-text" rows="1" class="field-input" oninput="updateQuestionText(${idArg}, this.value)">${escapeHTML(question.text)}</textarea>
       </div>
       ${Array.from({ length: display.length }, (_, position2) =>
         optionRowHTML(question, display, position2, idArg, sharedHint)
       ).join("")}
-      <div>
-        <label>${t("question.explanation_label")}</label>
-        <textarea oninput="updateExplanation(${idArg}, this.value)">${escapeHTML(question.explanation ?? "")}</textarea>
+      <div class="question-field">
+        <label for="${fieldId}-explanation">${t("question.explanation_label")}</label>
+        <textarea id="${fieldId}-explanation" rows="1" class="field-input" oninput="updateExplanation(${idArg}, this.value)">${escapeHTML(question.explanation ?? "")}</textarea>
       </div>
       ${removeButton}
     </div>`;
@@ -946,6 +960,14 @@ export function renderQuestions() {
   const container = document.getElementById("questionsContainer");
   container.innerHTML = "";
   appendHTML(container, quizView().map((item, index) => questionCard(item, index + 1)).join(""));
+  // Every card field is a grow-to-fit textarea: measure the freshly
+  // rendered boxes once (a prefilled textarea does not size itself),
+  // and keep each one in step while the teacher types. The re-render
+  // above throws these nodes away, so the listeners leave with them.
+  for (const box of container.querySelectorAll("textarea")) {
+    autoGrow(box);
+    box.addEventListener("input", () => autoGrow(box));
+  }
   // The trash panel is a reading of the log, so it only belongs on the
   // log view; a variant view shows a printed form, where a deleted
   // question has simply already been skipped.

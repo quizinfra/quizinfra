@@ -45,11 +45,11 @@ function twoQuestions() {
 /** The option rows of one rendered card, as the teacher reads them. */
 function optionRows(card: Element) {
   return Array.from(card.querySelectorAll('.answer-row')).map(row => {
-    const inputs = row.querySelectorAll('input');
+    const box = row.querySelector('textarea') as HTMLTextAreaElement;
     return {
-      text: (inputs[0] as HTMLInputElement).value,
-      checked: (inputs[1] as HTMLInputElement).checked,
-      disabled: inputs[0].disabled,
+      text: box.value,
+      checked: (row.querySelector('input[type="checkbox"]') as HTMLInputElement).checked,
+      disabled: box.disabled,
     };
   });
 }
@@ -64,7 +64,7 @@ function optionRows(card: Element) {
  * fires the real thing against the shipped bundle).
  */
 function canonicalArgs(card: Element, attr: 'oninput' | 'onchange') {
-  const selector = attr === 'oninput' ? 'input[type="text"]' : 'input[type="checkbox"]';
+  const selector = attr === 'oninput' ? 'textarea' : 'input[type="checkbox"]';
   return Array.from(card.querySelectorAll('.answer-row')).map(row => {
     const code = row.querySelector(selector)!.getAttribute(attr)!;
     const match = /^\s*update(?:Correct)?Answer\s*\(\s*\d+\s*,\s*(\d+)\s*,/.exec(code);
@@ -110,8 +110,8 @@ describe('Shuffling through the variants section', () => {
     const firstHeading = document.querySelector('.question .question-heading-text')!;
     expect(firstHeading.textContent).toContain('1');
     const firstTextInput = document.querySelector(
-      '.question input[type="text"]'
-    ) as HTMLInputElement;
+      '.question textarea'
+    ) as HTMLTextAreaElement;
     expect(firstTextInput.value).toBe('Q2');
     // The log itself is untouched: same array, same ids, same order.
     expect(getQuizData().questions.map(q => q.id)).toEqual([0, 1]);
@@ -172,13 +172,13 @@ describe('Shuffling through the variants section', () => {
     const card = () => document.querySelector('.question')!;
     const rows = () =>
       Array.from(card()!.querySelectorAll('.answer-row')).map(row =>
-        (row.querySelector('input[type="text"]') as HTMLInputElement).value
+        (row.querySelector('textarea') as HTMLTextAreaElement).value
       );
     // With every random draw 0.5 the four options present as [0,3,1,2]:
     // presentation B is canonical 3, presentation C is canonical 1.
     expect(rows()).toEqual(['A1', 'D1', 'B1', 'C1']);
     expect(
-      Array.from(card()!.querySelectorAll('.answer-row input')).map(input => input.disabled)
+      Array.from(card()!.querySelectorAll('.answer-row textarea, .answer-row input')).map(box => box.disabled)
     ).toEqual([false, false, false, false, false, false, false, false]);
     // The handoff itself. A row whose letter says B must call its handler
     // with 3, not with 1; a row that passed its own position would move

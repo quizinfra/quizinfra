@@ -33,10 +33,34 @@
            presents, which is what the code counting cards asks for. */
         .question, .trash-card {border:1px solid #ddd; padding:10px; border-radius:4px; margin-bottom:10px; background:#fafafa;}
         .question h4, .trash-card h4 {margin-top:0;}
-        .question input[type="text"], .question textarea {width:100%; box-sizing:border-box; }
-        .answer-row {display:flex; align-items:center; gap:8px; margin-bottom:5px; }
-        .answer-row label {width:1.5rem; }
-        .answer-row input[type="text"] {flex:1; }
+        /* The card is a flex column with one uniform gap, so every field
+           (question text, the four option rows, the explanation) is
+           separated by the same space; per-row margins are gone, which is
+           what let the question box sit flush against option A. The
+           heading keeps a little extra air below it to stay a header. */
+        .question {display:flex; flex-direction:column; gap:10px;}
+        .question h4 {margin-bottom:2px;}
+        /* A labelled field: the label hugs its own box (small gap), while
+           the card's gap separates one field group from the next. */
+        .question-field {display:flex; flex-direction:column; gap:4px;}
+        .question-field label {font-weight:600;}
+        /* One chrome for every text box, so question text, options and
+           explanation read as the same control (and match the header's
+           .form-group inputs). */
+        .question .field-input {display:block; width:100%; box-sizing:border-box; padding:8px; border:1px solid #ccc; border-radius:4px; font-size:14px; font-family:inherit; line-height:20px;}
+        /* Every text box is a textarea now: autoGrow() sizes it
+           vertically, and resize:none + overflow:hidden keep the width
+           fixed so long text wraps instead of scrolling sideways. The
+           min-height keeps an empty box input-sized. */
+        .question textarea.field-input {min-height:38px; resize:none; overflow:hidden;}
+        .answer-row {display:flex; align-items:flex-start; gap:8px;}
+        /* The letter and the checkbox line up with the option's first
+           text line now that the box can grow to several lines. */
+        .answer-row label {width:1.5rem; padding-top:8px; line-height:20px; font-weight:600; color:#555; text-align:center;}
+        .answer-row textarea {flex:1;}
+        .answer-row input[type="checkbox"] {width:15px; height:15px; margin:10px 0 0 2px; padding:0;}
+        /* The removal button no longer stretches across the card. */
+        .question .btn-danger {align-self:flex-start;}
 
         /* Variants section: the create-form row and the registry table. */
         .variant-row {display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:10px;}

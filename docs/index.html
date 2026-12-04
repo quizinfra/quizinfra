@@ -24,10 +24,17 @@
         button.btn-danger:hover {background:#b02a37;}
         .question, .trash-card {border:1px solid #ddd; padding:10px; border-radius:4px; margin-bottom:10px; background:#fafafa;}
         .question h4, .trash-card h4 {margin-top:0;}
-        .question input[type="text"], .question textarea {width:100%; box-sizing:border-box; }
-        .answer-row {display:flex; align-items:center; gap:8px; margin-bottom:5px; }
-        .answer-row label {width:1.5rem; }
-        .answer-row input[type="text"] {flex:1; }
+        .question {display:flex; flex-direction:column; gap:10px;}
+        .question h4 {margin-bottom:2px;}
+        .question-field {display:flex; flex-direction:column; gap:4px;}
+        .question-field label {font-weight:600;}
+        .question .field-input {display:block; width:100%; box-sizing:border-box; padding:8px; border:1px solid #ccc; border-radius:4px; font-size:14px; font-family:inherit; line-height:20px;}
+        .question textarea.field-input {min-height:38px; resize:none; overflow:hidden;}
+        .answer-row {display:flex; align-items:flex-start; gap:8px;}
+        .answer-row label {width:1.5rem; padding-top:8px; line-height:20px; font-weight:600; color:#555; text-align:center;}
+        .answer-row textarea {flex:1;}
+        .answer-row input[type="checkbox"] {width:15px; height:15px; margin:10px 0 0 2px; padding:0;}
+        .question .btn-danger {align-self:flex-start;}
         .variant-row {display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:10px;}
         .variant-row label {display:flex; align-items:center; gap:4px;}
         .variant-row input[type="text"] {padding:8px; border:1px solid #ccc; border-radius:4px; font-size:14px;}
@@ -1233,6 +1240,10 @@
 		template.innerHTML = html.trim();
 		container.appendChild(template.content);
 	}
+	function autoGrow(el) {
+		el.style.height = "auto";
+		el.style.height = el.scrollHeight + "px";
+	}
 	function optionRowHTML(question, display, position, idArg, sharedHint) {
 		const canonical = display[position];
 		const letter = String.fromCharCode(65 + position);
@@ -1241,7 +1252,7 @@
 		return `
     <div class="answer-row">
       <label${sharedHint === null ? "" : " title=\"" + escapeHTML(sharedHint) + "\""}>${letter}</label>
-      <input type="text" value="${value}" oninput="updateAnswer(${idArg}, ${canonical}, this.value)">
+      <textarea rows="1" class="field-input" oninput="updateAnswer(${idArg}, ${canonical}, this.value)">${value}</textarea>
       <input type="checkbox" ${checked} onchange="updateCorrectAnswer(${idArg}, ${canonical}, this.checked)">
     </div>`;
 	}
@@ -1258,17 +1269,18 @@
 		const inVariant = activeVariant !== null;
 		const removeButton = "<button class=\"btn-danger\" title=\"" + escapeHTML(inVariant ? t(36) : t(35)) + "\" onclick=\"removeQuestion(" + idArg + ")\">" + t(34) + "</button>";
 		const sharedHint = inVariant ? t(53) : null;
+		const fieldId = "question-" + question.id;
 		return `
     <div class="question">
       ${cardHeadingHTML(question, position)}
-      <div>
-        <label>${t(32)}</label>
-        <input type="text" value="${escapeHTML(question.text)}" oninput="updateQuestionText(${idArg}, this.value)">
+      <div class="question-field">
+        <label for="${fieldId}-text">${t(32)}</label>
+        <textarea id="${fieldId}-text" rows="1" class="field-input" oninput="updateQuestionText(${idArg}, this.value)">${escapeHTML(question.text)}</textarea>
       </div>
       ${Array.from({ length: display.length }, (_, position2) => optionRowHTML(question, display, position2, idArg, sharedHint)).join("")}
-      <div>
-        <label>${t(33)}</label>
-        <textarea oninput="updateExplanation(${idArg}, this.value)">${escapeHTML(question.explanation ?? "")}</textarea>
+      <div class="question-field">
+        <label for="${fieldId}-explanation">${t(33)}</label>
+        <textarea id="${fieldId}-explanation" rows="1" class="field-input" oninput="updateExplanation(${idArg}, this.value)">${escapeHTML(question.explanation ?? "")}</textarea>
       </div>
       ${removeButton}
     </div>`;
@@ -1475,6 +1487,10 @@
 		const container = document.getElementById("questionsContainer");
 		container.innerHTML = "";
 		appendHTML(container, quizView().map((item, index) => questionCard(item, index + 1)).join(""));
+		for (const box of container.querySelectorAll("textarea")) {
+			autoGrow(box);
+			box.addEventListener("input", () => autoGrow(box));
+		}
 		if (activeVariant === null && trashOpen) renderTrashSection(container);
 		renderTrashToggle();
 		renderPropagateHint();

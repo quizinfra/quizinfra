@@ -117,12 +117,12 @@ describe('Language switch with rendered questions', () => {
 
     const question = document.querySelector('.question')!;
     const textInput = question.querySelector(
-      'input[type="text"]'
-    ) as HTMLInputElement;
+      'textarea'
+    ) as HTMLTextAreaElement;
     expect(textInput.value).toBe('What is 2 + 2?');
 
     const answerInputs = question.querySelectorAll(
-      '.answer-row input[type="text"]'
+      '.answer-row textarea'
     );
     expect((answerInputs[1] as HTMLInputElement).value).toBe('four');
 

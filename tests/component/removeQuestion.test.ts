@@ -44,7 +44,7 @@ describe('Remove Question button', () => {
     removeQuestion(0);
 
     expect(document.querySelectorAll('.question').length).toBe(1);
-    const remaining = document.querySelector('.question input[type="text"]') as HTMLInputElement;
+    const remaining = document.querySelector('.question textarea') as HTMLTextAreaElement;
     expect(remaining.value).toBe('Q2?');
     // The data is still there, tombstoned: same slot, same id.
     const log = getQuizData().questions;

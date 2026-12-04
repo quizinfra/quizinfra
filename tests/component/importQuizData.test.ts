@@ -3,10 +3,10 @@ import { setQuizData, renderQuestions } from "../../src/ui.js";
 
 /**
  * This test ensures that when quiz data containing a single quote in a question
- * text is loaded via the UI helpers, the generated input field retains the full
- * string. The current implementation uses an HTML attribute with single quotes,
- * which truncates at the quote – the test is expected to fail until the bug is
- * fixed.
+ * text is loaded via the UI helpers, the generated field retains the full
+ * string. (Historically the question text was rendered into a single-quoted
+ * HTML attribute, which truncated at the quote; the field is a textarea whose
+ * escaped content now carries it, and this guards the same property.)
  */
 
 describe("Import Quiz Data handling", () => {
@@ -39,7 +39,7 @@ describe("Import Quiz Data handling", () => {
     setQuizData(quiz);
     renderQuestions();
 
-    const questionInput = document.querySelector('.question input[type="text"]') as HTMLInputElement;
+    const questionInput = document.querySelector('.question textarea') as HTMLTextAreaElement;
     expect(questionInput).not.toBeNull();
     // The value should contain the full text with the single quote.
     expect(questionInput.value).toBe("Bob's favorite color?");

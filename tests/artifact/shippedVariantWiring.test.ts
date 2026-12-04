@@ -77,8 +77,8 @@ function saved(win: any) {
 }
 
 const cards = (win: any) => Array.from(win.document.querySelectorAll('#questionsContainer .question'));
-const cardText = (card: any) => card.querySelector('input[type="text"]').value;
-const optionInputs = (card: any) => Array.from(card.querySelectorAll('.answer-row input[type="text"]'));
+const cardText = (card: any) => card.querySelector('textarea').value;
+const optionInputs = (card: any) => Array.from(card.querySelectorAll('.answer-row textarea'));
 const tableRows = (win: any) => Array.from(win.document.querySelectorAll('#variantsTable tbody tr'));
 const rowName = (row: any) => row.querySelector('.variant-name-link')?.textContent;
 
@@ -339,7 +339,7 @@ describe('shipped artifact: the variant buttons are wired', () => {
     const card = cards(win)[0];
     expect(cardText(card)).toBe('Q1');
     const rows = Array.from(card.querySelectorAll('.answer-row') as any[]);
-    expect(rows.map(row => row.querySelector('input[type="text"]').value)).toEqual(['b1', 'a1']);
+    expect(rows.map(row => row.querySelector('textarea').value)).toEqual(['b1', 'a1']);
 
     // The row the teacher reads as "A" is canonical option 1, and that is
     // the index its handlers carry -- not its presentation position, which
@@ -350,7 +350,7 @@ describe('shipped artifact: the variant buttons are wired', () => {
       expect(match, 'unexpected handler: ' + code).not.toBeNull();
       return Number(match[1]);
     };
-    expect(rows.map(row => argOf(row.querySelector('input[type="text"]'), 'oninput'))).toEqual([1, 0]);
+    expect(rows.map(row => argOf(row.querySelector('textarea'), 'oninput'))).toEqual([1, 0]);
     expect(rows.map(row => argOf(row.querySelector('input[type="checkbox"]'), 'onchange'))).toEqual([1, 0]);
 
     // The two views agree about which row is keyed: the check sits on the

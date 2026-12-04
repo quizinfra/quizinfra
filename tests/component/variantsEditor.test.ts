@@ -85,8 +85,8 @@ function tableRows() {
 function firstCardOptions() {
   const card = document.querySelector('.question')!;
   return Array.from(card.querySelectorAll('.answer-row')).map(row => ({
-    text: (row.querySelector('input[type="text"]') as HTMLInputElement).value,
-    checked: (row.querySelectorAll('input')[1] as HTMLInputElement).checked,
+    text: (row.querySelector('textarea') as HTMLTextAreaElement).value,
+    checked: (row.querySelector('input[type="checkbox"]') as HTMLInputElement).checked,
   }));
 }
 
@@ -153,7 +153,7 @@ describe('Variant registry', () => {
     // Adding a question is an edit to the log, so the editor goes back to
     // the log to show it, and says where the card went.
     expect(document.querySelectorAll('.question').length).toBe(4);
-    expect((document.querySelector('.question .answer-row input') as HTMLInputElement).disabled).toBe(false);
+    expect((document.querySelector('.question .answer-row textarea') as HTMLTextAreaElement).disabled).toBe(false);
     expect(toast()).toContain('Question 4 added');
     expect(toast()).toContain('2 variant(s)');
   });
@@ -280,7 +280,7 @@ describe('Variant registry', () => {
     expect(Object.keys(registry())).toEqual(['A']);
     // Deleting a form is not announced: the row simply leaves the table and
     // the view falls back to the log, so the cards are editable again.
-    expect((document.querySelector('.question .answer-row input') as HTMLInputElement).disabled).toBe(false);
+    expect((document.querySelector('.question .answer-row textarea') as HTMLTextAreaElement).disabled).toBe(false);
   });
 
   test('re-shuffling rolls a new presentation for everything the form shuffles', () => {
@@ -426,7 +426,7 @@ describe('Variant registry', () => {
     quizWithThreeQuestions(); // landing a different document
 
     expect(document.querySelectorAll('.question').length).toBe(3);
-    expect((document.querySelector('.question .answer-row input') as HTMLInputElement).disabled).toBe(false);
+    expect((document.querySelector('.question .answer-row textarea') as HTMLTextAreaElement).disabled).toBe(false);
   });
 
   test('importing a form that holds the offered letter advances the create box', () => {

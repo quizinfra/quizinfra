@@ -57,8 +57,8 @@ describe("Import Quiz Data button — real file flow", () => {
     const questionContainers = document.querySelectorAll("#questionsContainer .question");
     expect(questionContainers.length).toBe(2);
     const firstTextInput = document.querySelector(
-      '#questionsContainer .question input[type="text"]'
-    ) as HTMLInputElement;
+      '#questionsContainer .question textarea'
+    ) as HTMLTextAreaElement;
     expect(firstTextInput.value).toBe(
       "Which frog is endemic to the Wetlands of San Fernando?"
     );
@@ -104,8 +104,8 @@ describe("Import Quiz Data button — real file flow", () => {
       'Mr. O\'Keefe "The Keeper"'
     );
     const firstTextInput = document.querySelector(
-      '#questionsContainer .question input[type="text"]'
-    ) as HTMLInputElement;
+      '#questionsContainer .question textarea'
+    ) as HTMLTextAreaElement;
     expect(firstTextInput.value).toBe(
       "Which one is the 'Poison Dart Frog' of the Amazon basin?"
     );
